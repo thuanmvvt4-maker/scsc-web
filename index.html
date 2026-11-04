@@ -74,6 +74,8 @@ td:first-child{font-weight:600;color:#1e3a8a}
 
 .err-box{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:16px 18px;color:#dc2626;font-size:13px;line-height:1.7}
 
+table.wrap-lines td{white-space:pre-line;min-width:90px}
+table.wrap-lines td:nth-child(3){min-width:220px}
 mark{background:#fef08a;padding:1px 2px;border-radius:2px}
 
 .toast{position:fixed;bottom:24px;right:24px;background:#1e3a8a;color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;font-weight:500;z-index:9999;display:none;box-shadow:0 4px 20px rgba(0,0,0,.22);animation:fadeUp .3s ease}
@@ -123,9 +125,9 @@ const BTNS = {
   4:  {type:'link',   cfgKey:'b3', cls:'t2'},
   5:  {type:'link',   cfgKey:'p1', cls:'t2'},
   // Theo dõi SC 2026: tìm mọi cột; hiện B,C,E,J,K,L; bỏ dòng tiêu đề; gộp dòng trùng
-  //   (sheet rất lớn → lọc phía Google bằng truy vấn gviz, chỉ lấy 6 cột B,C,E,J,K,L)
-  6:  {type:'search', cfgKey:'p2', cls:'t3', searchAll:true, tq:{cols:'BCDEFGHIJKLM', select:'B,C,E,J,K,L'}, rCols:[0,1,2,3,4,5], dedupe:true, skipHdr:[0,'Mã CV'], labels:['Mã CV','Công việc','Trạng thái','Nguyên nhân','Biện pháp xử lý','Người thực hiện']},
-  7:  {type:'popup',  cfgKey:'p4', cls:'t3'},
+  //   (sheet rất lớn → lọc phía Google bằng truy vấn gviz; hiện đủ 12 cột A..M như file)
+  6:  {type:'search', cfgKey:'p2', cls:'t3', searchAll:true, tq:{cols:'BCDEFGHIJKLM', select:'A,B,C,E,F,G,H,I,J,K,L,M'}, rCols:[0,1,2,3,4,5,6,7,8,9,10,11], dedupe:true, skipHdr:[1,'Mã CV'], wrapLines:true, labels:['STT','Mã CV','Công việc','Trạng thái','Kiểu công việc','Mã thiết bị','Kế hoạch thực hiện','Thực tế thực hiện','Nguyên nhân','Biện pháp xử lý','Người thực hiện','Đơn vị thực hiện']},
+  7:  {type:'link',   cfgKey:'p4', cls:'t3'},
   8:  {type:'search', cfgKey:'s1', cls:'t4', sCols:[1,2], rCols:[1,2,5,6,7]},
   9:  {type:'search', cfgKey:'s2', cls:'t4', sCols:[1,2], rCols:[1,2,5,6,7]},
   10: {type:'link',   cfgKey:'s3', cls:'t5'},
@@ -302,7 +304,7 @@ function renderResults(rows,rCols,headers,term){
   }
   _lastExport={rows,rCols,headers,term};
   let h=`<div class="res-hdr"><div class="res-count">Tìm thấy <strong>${rows.length}</strong> kết quả cho "<strong>${esc(term)}</strong>"</div></div>
-<div class="tbl-wrap"><table><thead><tr>${headers.map(x=>`<th>${esc(x||'—')}</th>`).join('')}</tr></thead><tbody>`;
+<div class="tbl-wrap"><table class="${BTNS[curBtn].wrapLines?'wrap-lines':''}"><thead><tr>${headers.map(x=>`<th>${esc(x||'—')}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(row=>{
     h+='<tr>';
     rCols.forEach(ci=>{const v=row[ci]!=null?String(row[ci]):'';h+=`<td>${hilite(esc(v),term)}</td>`;});
