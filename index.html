@@ -75,7 +75,8 @@ td:first-child{font-weight:600;color:#1e3a8a}
 .err-box{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:16px 18px;color:#dc2626;font-size:13px;line-height:1.7}
 
 table.wrap-lines td{white-space:pre-line;min-width:90px}
-table.wrap-lines td:nth-child(3){min-width:220px}
+table.wrap-lines td:nth-child(3):not(:nth-last-child(3)){min-width:220px}
+table.doc-tbl td:nth-child(2){min-width:0;max-width:none;width:100%;line-height:1.55}
 mark{background:#fef08a;padding:1px 2px;border-radius:2px}
 
 .toast{position:fixed;bottom:24px;right:24px;background:#1e3a8a;color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;font-weight:500;z-index:9999;display:none;box-shadow:0 4px 20px rgba(0,0,0,.22);animation:fadeUp .3s ease}
@@ -120,7 +121,8 @@ mark{background:#fef08a;padding:1px 2px;border-radius:2px}
 // ── Button config ─────────────────────────────────────────────
 const BTNS = {
   1:  {type:'search', cfgKey:'tk', cls:'t1', sCol:2,  rCols:[1,2,9]},
-  2:  {type:'link',   cfgKey:'b1', cls:'t2'},
+  // Tra cứu Pmis: file BC_KhiemKhuyet xuất từ PMIS; tìm trong B..J, hiện B,C,D,G,J
+  2:  {type:'search', cfgKey:'b1', cls:'t3', tq:{cols:'BCDEFGHIJ', select:'B,C,D,G,J'}, rCols:[0,1,2,3,4], skipHdr:[0,'Mã'], wrapLines:true, labels:['Mã','Mô tả','Thời điểm xảy ra','Đơn vị xử lý','Thông tin chỉ đạo, trao đổi']},
   3:  {type:'link',   cfgKey:'b2', cls:'t2'},
   4:  {type:'link',   cfgKey:'b3', cls:'t2'},
   5:  {type:'link',   cfgKey:'p1', cls:'t2'},
@@ -130,7 +132,8 @@ const BTNS = {
   7:  {type:'link',   cfgKey:'p4', cls:'t3'},
   8:  {type:'search', cfgKey:'s1', cls:'t4', sCols:[1,2], rCols:[1,2,5,6,7]},
   9:  {type:'search', cfgKey:'s2', cls:'t4', sCols:[1,2], rCols:[1,2,5,6,7]},
-  10: {type:'link',   cfgKey:'s3', cls:'t5'},
+  // Họp tồn tại: đọc các bảng trong Google Doc, hiện cột nội dung chính
+  10: {type:'search', cfgKey:'s3', cls:'t5', doc:true, rCols:[0,1], wrapLines:true, labels:['Mục','Nội dung']},
   11: {type:'link',   cfgKey:'s4', cls:'ts'}
 };
 const ICONS = {t1:'🔎', t2:'📋', t3:'🔍', t4:'📖', t5:'📊', ts:'🔗'};
@@ -185,6 +188,8 @@ function activate(n){
     const inp=document.getElementById('sinput');
     inp.value='';
     if(n===1) inp.placeholder='Nhập tên vật tư / mã để tìm kiếm...';
+    else if(n===2) inp.placeholder='Nhập mã, thiết bị, nội dung, đơn vị xử lý...';
+    else if(n===10) inp.placeholder='Nhập từ khóa trong nội dung họp tồn tại...';
     else if(n===8||n===9) inp.placeholder='Nhập tên hoặc mã thiết bị...';
     else inp.placeholder='Nhập từ khóa tìm kiếm...';
     setContent(`<div class="empty-state"><div class="ico">🔍</div><h3>Nhập từ khóa để tìm kiếm</h3><p>Tìm kiếm trong <b>${esc(e.name)}</b></p></div>`);
@@ -253,6 +258,50 @@ function fetchGSheets(sheetId, sheetRef, tq){
   });
 }
 
+// ── Google Docs loader ────────────────────────────────────────
+// Trả về các dòng {row:[mục, nội dung cột chính], text: toàn bộ dòng để tìm}
+async function fetchGDoc(docId, tab){
+  let r;
+  try{r=await fetch(`https://docs.google.com/document/d/${docId}/export?format=html${tab?'&tab='+encodeURIComponent(tab):''}`,{signal:AbortSignal.timeout(30000)});}
+  catch{throw new Error('Không kết nối được Google Docs.<br>Tài liệu cần được chia sẻ <b>"Bất kỳ ai có đường liên kết"</b>.');}
+  if(!r.ok) throw new Error('Không đọc được Google Docs (mã lỗi '+r.status+').');
+  return parseDoc(new DOMParser().parseFromString(await r.text(),'text/html'));
+}
+function parseDoc(dom){
+  const clean=t=>t.replace(/[\u00a0 \t]+/g,' ').trim();
+  const lines=el=>{
+    const ps=[...el.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6')];
+    return (ps.length?ps:[el]).map(p=>{
+      p.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+      const t=clean(p.textContent); return t&&p.tagName==='LI'?'- '+t:t;
+    }).filter(Boolean).join('\n');
+  };
+  const out=[]; let sec='';
+  for(const el of dom.body.querySelectorAll('table,p,li,h1,h2,h3,h4,h5,h6')){
+    if(el.parentElement.closest('table')) continue;
+    if(el.tagName!=='TABLE'){
+      const t=clean(el.textContent);
+      if(!t) continue;
+      if(/^[IVX]+\.\s/.test(t)) sec=t;
+      else if(sec&&el.parentElement.tagName!=='OL') out.push({row:[sec,t],text:t}); // OL = tiêu đề nhỏ
+      continue;
+    }
+    const trs=[...el.rows].map(tr=>[...tr.cells].map(lines));
+    if(trs.length<2) continue;
+    // Cột chính = tiêu đề có "Nội dung"/"Nhận định"; bảng thống kê số lượng không có → bỏ qua
+    const main=trs[0].findIndex(h=>/nội dung|nhận định/i.test(h.normalize('NFC')));
+    if(main<0) continue;
+    trs.slice(1).forEach(c=>{
+      const body=c[main]||'';
+      if(!body||/^Tên tồn tại:\s*\n\s*Thời gian/i.test(body.normalize('NFC'))) return; // dòng mẫu trống
+      const sys=trs[0].findIndex(h=>/^hệ thống$/i.test(h.normalize('NFC')));
+      const name=sys>=0?(c[sys]||'').replace(/^- /,''):'';
+      out.push({row:[sec,name?name+': '+body:body],text:c.join('\n')});
+    });
+  }
+  return out;
+}
+
 // ── Search ────────────────────────────────────────────────────
 async function doSearch(){
   const term=document.getElementById('sinput').value.trim();
@@ -261,6 +310,7 @@ async function doSearch(){
   if(b.type!=='search')return;
   const cfg=loadCfg(), e=cfg[b.cfgKey];
   if(!e.url){setContent('<div class="err-box">⚠ Chưa cài đặt link Google Sheets. Chỉnh sửa <b>config.json</b> trên GitHub.</div>');return;}
+  if(b.doc) return searchDoc(b,e,term);
   const m=e.url.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/);
   if(!m){setContent('<div class="err-box">⚠ Link Google Sheets không hợp lệ.</div>');return;}
   // Ưu tiên: sh cứng trong BTNS → GID trong URL → sh từ config → Sheet1
@@ -295,6 +345,22 @@ async function doSearch(){
   renderResults(results,b.rCols,headers,term);
 }
 
+async function searchDoc(b,e,term){
+  const id=e.url.match(/\/document\/d\/([A-Za-z0-9_-]+)/)?.[1];
+  if(!id){setContent('<div class="err-box">⚠ Link Google Docs không hợp lệ.</div>');return;}
+  const tab=e.url.match(/[?&#]tab=([\w.]+)/)?.[1]||'', cKey=b.cfgKey+'|'+id+'|'+tab, btn=curBtn;
+  let data=cache[cKey];
+  if(!data){
+    setContent('<div class="loading"><div class="spinner"></div><p>Đang tải nội dung từ Google Docs...</p></div>');
+    try{data=await fetchGDoc(id,tab);}
+    catch(err){if(curBtn===btn)setContent(`<div class="err-box">❌ ${err.message}</div>`);return;}
+    cache[cKey]=data;
+    if(curBtn!==btn) return; // người dùng đã chuyển sang nút khác
+  }
+  const t=term.normalize('NFC').toLowerCase();
+  renderResults(data.filter(d=>d.text.normalize('NFC').toLowerCase().includes(t)).map(d=>d.row),b.rCols,b.labels,term);
+}
+
 let _lastExport=null; // lưu dữ liệu để xuất Excel
 
 function renderResults(rows,rCols,headers,term){
@@ -304,7 +370,7 @@ function renderResults(rows,rCols,headers,term){
   }
   _lastExport={rows,rCols,headers,term};
   let h=`<div class="res-hdr"><div class="res-count">Tìm thấy <strong>${rows.length}</strong> kết quả cho "<strong>${esc(term)}</strong>"</div></div>
-<div class="tbl-wrap"><table class="${BTNS[curBtn].wrapLines?'wrap-lines':''}"><thead><tr>${headers.map(x=>`<th>${esc(x||'—')}</th>`).join('')}</tr></thead><tbody>`;
+<div class="tbl-wrap"><table class="${BTNS[curBtn].wrapLines?'wrap-lines':''}${BTNS[curBtn].doc?' doc-tbl':''}"><thead><tr>${headers.map(x=>`<th>${esc(x||'—')}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(row=>{
     h+='<tr>';
     rCols.forEach(ci=>{const v=row[ci]!=null?String(row[ci]):'';h+=`<td>${hilite(esc(v),term)}</td>`;});
