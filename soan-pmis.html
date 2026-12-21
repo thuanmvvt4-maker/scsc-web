@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tra cứu quy cách tạo tồn tại PMIS – NMNĐ Vĩnh Tân 4</title>
+<style>
+:root{
+  --bg:#f2f5f9; --card:#ffffff; --ink:#1b2733; --muted:#5d6b7a; --line:#d9e1ea;
+  --brand:#0d4f86; --brand-2:#e8f1fa; --ok:#1d7a46; --warn:#a15c00; --warn-bg:#fff4e0;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:var(--brand);color:#fff;padding:18px 24px}
+header h1{margin:0;font-size:20px;font-weight:600}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:15px;color:var(--brand);text-transform:uppercase;letter-spacing:.03em}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+textarea,input[type=text],select{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #b9c6d3;border-radius:8px;padding:8px 10px}
+textarea{font-size:17px;resize:vertical;min-height:62px}
+textarea:focus,input:focus,select:focus{outline:2px solid #7fb2e0;border-color:#7fb2e0}
+.examples{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.chip{border:1px solid var(--line);background:var(--brand-2);color:var(--brand);border-radius:999px;padding:3px 11px;font-size:13px;cursor:pointer}
+.chip:hover{background:#d5e7f7}
+.chip.dev{background:#f5f7fa;color:#33475b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 14px}
+.span2{grid-column:span 2}
+@media(max-width:560px){.span2{grid-column:span 1}}
+.hint{font-size:12px;color:var(--muted);margin-top:3px;min-height:16px}
+.hint.warn{color:var(--warn)}
+.hint b{color:var(--ok);font-weight:600}
+.readonly{background:#f3f6f9;font-weight:600}
+.devs{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+.out{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;background:#fbfcfe}
+.out .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.out .name{font-size:13px;font-weight:700;color:var(--brand)}
+.out .name small{font-weight:400;color:var(--muted)}
+.out .val{font-size:17px;font-weight:600;word-break:break-word;min-height:26px}
+.out .val.empty{color:#9aa7b4;font-weight:400}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--brand);background:var(--brand);color:#fff;padding:6px 14px;font-size:13.5px}
+button.ghost{background:#fff;color:var(--brand)}
+button:hover{filter:brightness(1.08)}
+button.done{background:var(--ok);border-color:var(--ok)}
+.alert{background:var(--warn-bg);border:1px solid #f0cf94;color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:12px;display:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+details summary{cursor:pointer;font-weight:600;color:var(--brand)}
+table.rules{border-collapse:collapse;width:100%;margin-top:10px;font-size:13.5px}
+table.rules td,table.rules th{border:1px solid var(--line);padding:6px 10px;vertical-align:top;text-align:left}
+table.rules th{background:var(--brand-2);width:170px}
+.credit{position:fixed;right:14px;bottom:10px;background:var(--brand);color:#fff;font-size:12px;font-weight:600;letter-spacing:.02em;padding:5px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:10}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tra cứu quy cách tạo tồn tại PMIS</h1>
+  <p>Nhà máy Nhiệt điện Vĩnh Tân 4 · Theo "MẪU TẠO TÊN TỒN TẠI TRÊN PMIS" và bảng Quy định</p>
+</header>
+<main>
+
+<section class="card">
+  <h2>1. Mô tả sự cố / tồn tại</h2>
+  <label for="q">Gõ tự nhiên như khi nói – công cụ tự nhận ra hệ thống, loại tồn tại, tình trạng, thiết bị</label>
+  <textarea id="q" placeholder="Ví dụ: động cơ băng tải BC03 bị hỏng" autofocus></textarea>
+  <div class="examples" id="examples"><span>Thử nhanh:</span></div>
+</section>
+
+<section class="card">
+  <h2>2. Thông tin được nhận diện <small style="text-transform:none;font-weight:400;color:var(--muted)">(sửa trực tiếp nếu chưa đúng)</small></h2>
+  <div class="grid">
+    <div><label for="tomay">Tổ máy</label><select id="tomay"></select><div class="hint" id="h_tomay"></div></div>
+    <div><label for="area">Khu vực</label><select id="area"></select><div class="hint" id="h_area"></div></div>
+    <div class="span2"><label for="sys">Hệ thống</label><select id="sys"></select><div class="hint" id="h_sys"></div></div>
+    <div><label for="loai">Tồn tại thuộc loại</label><select id="loai"></select><div class="hint" id="h_loai"></div></div>
+    <div><label>Nhóm CV P.KTAT phụ trách</label><input type="text" id="nhom" class="readonly" readonly><div class="hint" id="h_nhom"></div></div>
+    <div><label for="thaotac">Thao tác xử lý</label><select id="thaotac_sel"></select><input type="text" id="thaotac" placeholder="Tự điền thao tác xử lý…" style="display:none;margin-top:6px"><div class="hint" id="h_thaotac"></div></div>
+    <div><label for="tinhtrang">Tình trạng tồn tại</label><select id="tinhtrang_sel"></select><input type="text" id="tinhtrang" placeholder="Tự điền tình trạng tồn tại…" style="display:none;margin-top:6px"><div class="hint" id="h_tinhtrang"></div></div>
+    <div class="span2"><label for="ten">Tên thiết bị</label><input type="text" id="ten"><div class="devs" id="devs"></div><div class="hint" id="h_ten"></div></div>
+    <div><label for="kks">KKS thiết bị (nếu có)</label><input type="text" id="kks" placeholder="vd: 0LBA10AA001"></div>
+    <div><label for="mucdo">Mức độ</label><select id="mucdo"></select><div class="hint" id="h_mucdo"></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>3. Kết quả theo quy cách</h2>
+  <div class="alert" id="alert"></div>
+
+  <div class="out">
+    <div class="top"><div class="name">NỘI DUNG TỒN TẠI <small>– dán vào ô "Mô tả tóm tắt" khi tạo tồn tại / nội dung công tác</small></div><button class="ghost" data-copy="r_noidung">Sao chép</button></div>
+    <div class="val" id="r_noidung"></div>
+  </div>
+
+  <div class="out">
+    <div class="top"><div class="name">ĐỊA ĐIỂM (THIẾT BỊ) TIẾN HÀNH CÔNG TÁC</div><button class="ghost" data-copy="r_diadiem">Sao chép</button></div>
+    <div class="val" id="r_diadiem"></div>
+  </div>
+
+  <div class="actions">
+    <button id="copyAll">Sao chép cả hai</button>
+    <button class="ghost" id="reset">Làm lại</button>
+  </div>
+</section>
+
+<section class="card">
+  <details>
+    <summary>Quy định tạo nội dung PCT / tồn tại (trích từ file Excel)</summary>
+    <table class="rules">
+      <tr><th>Thao tác xử lý</th><td>Ghi rõ đề xuất nội dung cần thực hiện theo đánh giá tồn tại của người vận hành. (1) Đã xác định nội dung: Kiểm tra; Vệ sinh; Thay thế; Lắp đặt; Tháo dỡ; Khắc phục; Cải tiến; sửa chữa; lấy mẫu; kiểm định; hiệu chuẩn; Tiểu tu, Trung tu, Đại tu… (2) Chưa xác định nguyên nhân: Kiểm tra đánh giá; Kiểm tra bảo dưỡng…</td></tr>
+      <tr><th>Tình trạng tồn tại</th><td>Gồm tồn tại / bất thường / định kỳ / mã hạng mục theo SCL / nội dung cải tiến. Ghi rõ tình trạng hư hỏng bất thường qua hiện tượng và thông số vận hành.</td></tr>
+      <tr><th>Tên thiết bị</th><td>Tên thiết bị + tên thiết bị chính (nếu có). Ví dụ: "Bơm ngưng A", "Van an toàn Ống góp hơi tự dùng".</td></tr>
+      <tr><th>Mã KKS</th><td>Theo P&amp;ID hoặc theo mã KKS của thiết bị chính.</td></tr>
+      <tr><th>Nội dung công tác</th><td>Nội dung công tác + KHU VỰC + TỔ MÁY.</td></tr>
+      <tr><th>Tổ máy / Khu vực / HT</th><td>Chọn từ droplist: S1, S2, S3, Com; Khu vực và Hệ thống theo Danh mục khu vực – HT.</td></tr>
+      <tr><th>Địa điểm</th><td>TÊN THIẾT BỊ + ĐỊA ĐIỂM. Chỉ cấp PCT cho một khu vực, một tổ máy.</td></tr>
+      <tr><th>Thời hạn PCT</th><td>Kiểm tra đánh giá trong vận hành: 05 ngày. SCTX: không quá 30 ngày (thiết bị dự phòng không quá 10 ngày). Bảo dưỡng định kỳ thiết bị chính không quá 20 ngày. Sự cố: theo thời gian khắc phục dự kiến.</td></tr>
+    </table>
+  </details>
+</section>
+<footer>Dữ liệu lấy từ file "CÁC PX_HỒ SƠ PHIẾU CÔNG TÁC – CẬP NHẬT PMIS". Bộ luật nhận diện cập nhật 11/2026 từ ~3.000 tồn tại PXNL (BC_SCN_12). Kết quả nhận diện là gợi ý, cần soát lại trước khi nhập PMIS.</footer>
+</main>
+<div class="credit">A product by PXNL</div>
+
+<script>
+const DATA = {"areas": [{"name": "LÒ", "systems": ["HT Hơi nước", "HT Nghiền than", "HT Vòi đốt", "HT Khói gió", "HT Thổi bụi", "HT SCR", "HT Quạt Purge và Scanner", "HT Nước thải Lò hơi", "HT Dầu đốt lò", "HT giám sát lủng lò BTLD", "HT nhà dầu", "HT PCCC chữa cháy bằng nước", "HT PCCC báo cháy Trung tâm", "HT PCCC chữa cháy bằng FM200", "HT PCCC chữa cháy bằng CO2", "HT nâng hạ", "HT Thang máy", "HT chiếu sáng", "HT HVAC", "HT tiếp địa, chống sét"]}, {"name": "TUABIN", "systems": ["HT nước cấp", "HT nước ngưng", "HT hơi tự dùng", "HT hơi chèn", "HT chân không Bình ngưng", "HT xi phông Bình ngưng", "HT bypass", "HT nhớt chèn-MF", "HT Stator-MF", "HT Hydro-MF", "HT bi làm sạch Bình ngưng", "HT nước tuần hoàn", "HT nước hở", "HT nước kín", "HT giám sát bảo vệ Tuabin máy phát TSI", "HT van điều khiển Tuabin chính", "HT hơi trích Tuabin", "HT Tuabin chính", "HT PLC điều khiển HT lọc rác trạm tuần hoàn", "HT PLC điều khiển bộ lọc tự làm sạch", "HT PCCC chữa cháy bằng nước", "HT PCCC báo cháy Trung tâm", "HT PCCC chữa cháy bằng FM200", "HT PCCC chữa cháy bằng CO2", "HT nâng hạ", "HT Thang máy", "HT chiếu sáng", "HT HVAC", "HT tiếp địa, chống sét"]}, {"name": "HT PHỤ BOP", "systems": ["HT thải xỉ đáy lò", "HT vận chuyển tro bay", "HT lọc bụi tĩnh điện ESP", "HT Silo tro", "HT khử lưu huỳnh bằng nước biển SWFGD", "HT lưu trữ và hóa hơi Amoniac", "HT châm Clo", "HT Máy nén khí", "HT quan trắc khí", "HT PCCC chữa cháy bằng nước", "HT PCCC báo cháy Trung tâm", "HT PCCC chữa cháy bằng FM200", "HT PCCC chữa cháy bằng CO2", "HT nâng hạ", "HT Thang máy", "HT chiếu sáng", "HT HVAC", "HT tiếp địa, chống sét"]}, {"name": "HÓA", "systems": ["HT xử lý nước thô", "HT xử lý nước khử khoáng", "HT xử lý nước thải", "HT CPP", "HT giám sát nước lò", "HT châm hóa chất xử lý nước lò", "Nhà thí nghiệm hóa", "HT sản xuất Hydro", "HT quan trắc nước", "HT sản xuất nước sinh hoạt", "HT PCCC chữa cháy bằng nước", "HT PCCC báo cháy Trung tâm", "HT PCCC chữa cháy bằng FM200", "HT PCCC chữa cháy bằng CO2", "HT nâng hạ", "HT Thang máy", "HT chiếu sáng", "HT HVAC", "HT tiếp địa, chống sét"]}, {"name": "NHIÊN LIỆU", "systems": ["HT cẩu trục bốc dỡ CSU", "HT MĐPĐ", "HT băng tải", "HT tháp chuyển tiếp", "HT sàng rung nghiền thô", "HT vệ sinh dập bụi", "HT Tripper car", "HT hút bụi", "HT lấy mẫu than", "HT tách sắt tách tạp vật", "HT nước thải nhiễm than", "HT cầu cảng", "HT PCCC chữa cháy bằng nước", "HT PCCC báo cháy Trung tâm", "HT PCCC chữa cháy bằng FM200", "HT PCCC chữa cháy bằng CO2", "HT nâng hạ", "HT Thang máy", "HT chiếu sáng", "HT HVAC", "HT tiếp địa, chống sét"]}, {"name": "ĐIỆN", "systems": ["HT Máy phát điện, kích từ", "HT MBA chính, tự dùng", "HT Trạm phân phối 500kV", "HT máy cắt đầu cực GCB", "HT điện tự dùng 11kV phần TM", "HT điện tự dùng 0.4kV phần TM", "HT DC, UPS, Ắc qui", "HT máy phát điện dự phòng EDG", "HT điện tự dùng 11kV phần DC", "HT điện tự dùng 0.4kV phần DC", "HT giám sát lỗi điện FMS", "HT giám sát sân trạm"]}, {"name": "ĐIỀU KHIỂN", "systems": ["HT điều khiển DCS ABB", "HT điều khiển PLC", "HT điều khiển DCS Toshiba", "HT giám sát rung động VMS", "HT điều khiển DCS Emerson"]}, {"name": "CÔNG NGHỆ THÔNG TIN", "systems": ["HT SCADA", "HT Thông tin liên lạc", "HT Camera giám sát", "HT Thu thập dữ liệu giám sát môi trường", "HT hỗ trợ quản trị, khai thác số liệu vận hành IOT", "HT triều ký", "HT mạng LAN"]}], "lookup": {"LÒ|HT Hơi nước|Cơ nhiệt": "KTAT-Lò", "LÒ|HT Nghiền than|Cơ nhiệt": "KTAT-Lò", "LÒ|HT Vòi đốt|Cơ nhiệt": "KTAT-Lò", "LÒ|HT Khói gió|Cơ nhiệt": "KTAT-Lò", "LÒ|HT Thổi bụi|Cơ nhiệt": "KTAT-Lò", "LÒ|HT SCR|Cơ nhiệt": "KTAT-Lò", "LÒ|HT Quạt Purge và Scanner|Cơ nhiệt": "KTAT-Lò", "LÒ|HT Nước thải Lò hơi|Cơ nhiệt": "KTAT-Lò", "LÒ|HT Dầu đốt lò|Cơ nhiệt": "KTAT-Lò", "LÒ|HT giám sát lủng lò BTLD|Cơ nhiệt": "KTAT-Lò", "LÒ|HT nhà dầu|Cơ nhiệt": "KTAT-Lò", "LÒ|HT PCCC chữa cháy bằng nước|Cơ nhiệt": "KTAT-BOP", "LÒ|HT PCCC báo cháy Trung tâm|Cơ nhiệt": "KTAT-BOP", "LÒ|HT PCCC chữa cháy bằng FM200|Cơ nhiệt": "KTAT-BOP", "LÒ|HT PCCC chữa cháy bằng CO2|Cơ nhiệt": "KTAT-BOP", "LÒ|HT nâng hạ|Cơ nhiệt": "KTAT-BOP", "LÒ|HT Thang máy|Cơ nhiệt": "Kỹ thuật và An toàn", "LÒ|HT chiếu sáng|Cơ nhiệt": "KTAT-Điện", "LÒ|HT HVAC|Cơ nhiệt": "KTAT-Điện", "LÒ|HT tiếp địa, chống sét|Cơ nhiệt": "KTAT-Điện", "TUABIN|HT nước cấp|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT nước ngưng|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT hơi tự dùng|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT hơi chèn|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT chân không Bình ngưng|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT xi phông Bình ngưng|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT bypass|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT nhớt chèn-MF|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT Stator-MF|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT Hydro-MF|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT bi làm sạch Bình ngưng|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT nước tuần hoàn|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT nước hở|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT nước kín|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT giám sát bảo vệ Tuabin máy phát TSI|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT van điều khiển Tuabin chính|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT hơi trích Tuabin|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT Tuabin chính|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT PLC điều khiển HT lọc rác trạm tuần hoàn|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT PLC điều khiển bộ lọc tự làm sạch|Cơ nhiệt": "KTAT-Tuabin", "TUABIN|HT PCCC chữa cháy bằng nước|Cơ nhiệt": "KTAT-BOP", "TUABIN|HT PCCC báo cháy Trung tâm|Cơ nhiệt": "KTAT-BOP", "TUABIN|HT PCCC chữa cháy bằng FM200|Cơ nhiệt": "KTAT-BOP", "TUABIN|HT PCCC chữa cháy bằng CO2|Cơ nhiệt": "KTAT-BOP", "TUABIN|HT nâng hạ|Cơ nhiệt": "KTAT-BOP", "TUABIN|HT Thang máy|Cơ nhiệt": "Kỹ thuật và An toàn", "TUABIN|HT chiếu sáng|Cơ nhiệt": "KTAT-Điện", "TUABIN|HT HVAC|Cơ nhiệt": "KTAT-Điện", "TUABIN|HT tiếp địa, chống sét|Cơ nhiệt": "KTAT-Điện", "HT PHỤ BOP|HT thải xỉ đáy lò|Cơ nhiệt": "KTAT-BOP", "HT PHỤ BOP|HT vận chuyển tro bay|Cơ nhiệt": "KTAT-BOP", "HT PHỤ BOP|HT lọc bụi tĩnh điện ESP|Cơ nhiệt": "KTAT-BOP", "HT PHỤ BOP|HT Silo tro|Cơ nhiệt": "KTAT-BOP", "HT PHỤ BOP|HT khử lưu huỳnh bằng nước biển SWFGD|Cơ nhiệt": "KTAT-BOP", "HT PHỤ BOP|HT lưu trữ và hóa hơi Amoniac|Cơ nhiệt": "KTAT-Lò", "HT PHỤ BOP|HT châm Clo|Cơ nhiệt": "KTAT-Tuabin", "HT PHỤ BOP|HT Máy nén khí|Cơ nhiệt": "KTAT-Tuabin", "HT PHỤ BOP|HT quan trắc khí|Cơ nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT PCCC chữa cháy bằng nước|Cơ nhiệt": "KTAT-BOP", "HT PHỤ BOP|HT PCCC báo cháy Trung tâm|Cơ nhiệt": "KTAT-BOP", "HT PHỤ BOP|HT PCCC chữa cháy bằng FM200|Cơ nhiệt": "KTAT-BOP", "HT PHỤ BOP|HT PCCC chữa cháy bằng CO2|Cơ nhiệt": "KTAT-BOP", "HT PHỤ BOP|HT nâng hạ|Cơ nhiệt": "KTAT-BOP", "HT PHỤ BOP|HT Thang máy|Cơ nhiệt": "Kỹ thuật và An toàn", "HT PHỤ BOP|HT chiếu sáng|Cơ nhiệt": "KTAT-Điện", "HT PHỤ BOP|HT HVAC|Cơ nhiệt": "KTAT-Điện", "HT PHỤ BOP|HT tiếp địa, chống sét|Cơ nhiệt": "KTAT-Điện", "HÓA|HT xử lý nước thô|Cơ nhiệt": "KTAT-Hóa", "HÓA|HT xử lý nước khử khoáng|Cơ nhiệt": "KTAT-Hóa", "HÓA|HT xử lý nước thải|Cơ nhiệt": "KTAT-Hóa", "HÓA|HT CPP|Cơ nhiệt": "KTAT-Hóa", "HÓA|HT giám sát nước lò|Cơ nhiệt": "KTAT-Hóa", "HÓA|HT châm hóa chất xử lý nước lò|Cơ nhiệt": "KTAT-Hóa", "HÓA|Nhà thí nghiệm hóa|Cơ nhiệt": "KTAT-Hóa", "HÓA|HT sản xuất Hydro|Cơ nhiệt": "KTAT-Tuabin", "HÓA|HT quan trắc nước|Cơ nhiệt": "KTAT-Hóa", "HÓA|HT sản xuất nước sinh hoạt|Cơ nhiệt": "KTAT-Hóa", "HÓA|HT PCCC chữa cháy bằng nước|Cơ nhiệt": "KTAT-BOP", "HÓA|HT PCCC báo cháy Trung tâm|Cơ nhiệt": "KTAT-BOP", "HÓA|HT PCCC chữa cháy bằng FM200|Cơ nhiệt": "KTAT-BOP", "HÓA|HT PCCC chữa cháy bằng CO2|Cơ nhiệt": "KTAT-BOP", "HÓA|HT nâng hạ|Cơ nhiệt": "KTAT-BOP", "HÓA|HT Thang máy|Cơ nhiệt": "Kỹ thuật và An toàn", "HÓA|HT chiếu sáng|Cơ nhiệt": "KTAT-Điện", "HÓA|HT HVAC|Cơ nhiệt": "KTAT-Điện", "HÓA|HT tiếp địa, chống sét|Cơ nhiệt": "KTAT-Điện", "NHIÊN LIỆU|HT cẩu trục bốc dỡ CSU|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT MĐPĐ|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT băng tải|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT tháp chuyển tiếp|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT sàng rung nghiền thô|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT vệ sinh dập bụi|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT Tripper car|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT hút bụi|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT lấy mẫu than|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT tách sắt tách tạp vật|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT nước thải nhiễm than|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT cầu cảng|Cơ nhiệt": "KTAT-Nhiên liệu", "NHIÊN LIỆU|HT PCCC chữa cháy bằng nước|Cơ nhiệt": "KTAT-BOP", "NHIÊN LIỆU|HT PCCC báo cháy Trung tâm|Cơ nhiệt": "KTAT-BOP", "NHIÊN LIỆU|HT PCCC chữa cháy bằng FM200|Cơ nhiệt": "KTAT-BOP", "NHIÊN LIỆU|HT PCCC chữa cháy bằng CO2|Cơ nhiệt": "KTAT-BOP", "NHIÊN LIỆU|HT nâng hạ|Cơ nhiệt": "KTAT-BOP", "NHIÊN LIỆU|HT Thang máy|Cơ nhiệt": "Kỹ thuật và An toàn", "NHIÊN LIỆU|HT chiếu sáng|Cơ nhiệt": "KTAT-Điện", "NHIÊN LIỆU|HT HVAC|Cơ nhiệt": "KTAT-Điện", "NHIÊN LIỆU|HT tiếp địa, chống sét|Cơ nhiệt": "KTAT-Điện", "LÒ|HT Hơi nước|Điện": "KTAT-Điện", "LÒ|HT Nghiền than|Điện": "KTAT-Điện", "LÒ|HT Vòi đốt|Điện": "KTAT-Điện", "LÒ|HT Khói gió|Điện": "KTAT-Điện", "LÒ|HT Thổi bụi|Điện": "KTAT-Điện", "LÒ|HT SCR|Điện": "KTAT-Điện", "LÒ|HT Quạt Purge và Scanner|Điện": "KTAT-Điện", "LÒ|HT Nước thải Lò hơi|Điện": "KTAT-Điện", "LÒ|HT Dầu đốt lò|Điện": "KTAT-Điện", "LÒ|HT giám sát lủng lò BTLD|Điện": "KTAT-Điện", "LÒ|HT nhà dầu|Điện": "KTAT-Điện", "LÒ|HT PCCC chữa cháy bằng nước|Điện": "KTAT-Điện", "LÒ|HT PCCC báo cháy Trung tâm|Điện": "KTAT-Điện", "LÒ|HT PCCC chữa cháy bằng FM200|Điện": "KTAT-Điện", "LÒ|HT PCCC chữa cháy bằng CO2|Điện": "KTAT-Điện", "LÒ|HT nâng hạ|Điện": "KTAT-Điện", "LÒ|HT Thang máy|Điện": "KTAT-Điện", "LÒ|HT chiếu sáng|Điện": "KTAT-Điện", "LÒ|HT HVAC|Điện": "KTAT-Điện", "LÒ|HT tiếp địa, chống sét|Điện": "KTAT-Điện", "TUABIN|HT nước cấp|Điện": "KTAT-Điện", "TUABIN|HT nước ngưng|Điện": "KTAT-Điện", "TUABIN|HT hơi tự dùng|Điện": "KTAT-Điện", "TUABIN|HT hơi chèn|Điện": "KTAT-Điện", "TUABIN|HT chân không Bình ngưng|Điện": "KTAT-Điện", "TUABIN|HT xi phông Bình ngưng|Điện": "KTAT-Điện", "TUABIN|HT bypass|Điện": "KTAT-Điện", "TUABIN|HT nhớt chèn-MF|Điện": "KTAT-Điện", "TUABIN|HT Stator-MF|Điện": "KTAT-Điện", "TUABIN|HT Hydro-MF|Điện": "KTAT-Điện", "TUABIN|HT bi làm sạch Bình ngưng|Điện": "KTAT-Điện", "TUABIN|HT nước tuần hoàn|Điện": "KTAT-Điện", "TUABIN|HT nước hở|Điện": "KTAT-Điện", "TUABIN|HT nước kín|Điện": "KTAT-Điện", "TUABIN|HT giám sát bảo vệ Tuabin máy phát TSI|Điện": "KTAT-Điện", "TUABIN|HT van điều khiển Tuabin chính|Điện": "KTAT-Điện", "TUABIN|HT hơi trích Tuabin|Điện": "KTAT-Điện", "TUABIN|HT Tuabin chính|Điện": "KTAT-Điện", "TUABIN|HT PLC điều khiển HT lọc rác trạm tuần hoàn|Điện": "KTAT-Điện", "TUABIN|HT PLC điều khiển bộ lọc tự làm sạch|Điện": "KTAT-Điện", "TUABIN|HT PCCC chữa cháy bằng nước|Điện": "KTAT-Điện", "TUABIN|HT PCCC báo cháy Trung tâm|Điện": "KTAT-Điện", "TUABIN|HT PCCC chữa cháy bằng FM200|Điện": "KTAT-Điện", "TUABIN|HT PCCC chữa cháy bằng CO2|Điện": "KTAT-Điện", "TUABIN|HT nâng hạ|Điện": "KTAT-Điện", "TUABIN|HT Thang máy|Điện": "KTAT-Điện", "TUABIN|HT chiếu sáng|Điện": "KTAT-Điện", "TUABIN|HT HVAC|Điện": "KTAT-Điện", "TUABIN|HT tiếp địa, chống sét|Điện": "KTAT-Điện", "HT PHỤ BOP|HT thải xỉ đáy lò|Điện": "KTAT-Điện", "HT PHỤ BOP|HT vận chuyển tro bay|Điện": "KTAT-Điện", "HT PHỤ BOP|HT lọc bụi tĩnh điện ESP|Điện": "KTAT-Điện", "HT PHỤ BOP|HT Silo tro|Điện": "KTAT-Điện", "HT PHỤ BOP|HT khử lưu huỳnh bằng nước biển SWFGD|Điện": "KTAT-Điện", "HT PHỤ BOP|HT lưu trữ và hóa hơi Amoniac|Điện": "KTAT-Điện", "HT PHỤ BOP|HT châm Clo|Điện": "KTAT-Điện", "HT PHỤ BOP|HT Máy nén khí|Điện": "KTAT-Điện", "HT PHỤ BOP|HT quan trắc khí|Điện": "KTAT-Điện", "HT PHỤ BOP|HT PCCC chữa cháy bằng nước|Điện": "KTAT-Điện", "HT PHỤ BOP|HT PCCC báo cháy Trung tâm|Điện": "KTAT-Điện", "HT PHỤ BOP|HT PCCC chữa cháy bằng FM200|Điện": "KTAT-Điện", "HT PHỤ BOP|HT PCCC chữa cháy bằng CO2|Điện": "KTAT-Điện", "HT PHỤ BOP|HT nâng hạ|Điện": "KTAT-Điện", "HT PHỤ BOP|HT Thang máy|Điện": "KTAT-Điện", "HT PHỤ BOP|HT chiếu sáng|Điện": "KTAT-Điện", "HT PHỤ BOP|HT HVAC|Điện": "KTAT-Điện", "HT PHỤ BOP|HT tiếp địa, chống sét|Điện": "KTAT-Điện", "HÓA|HT xử lý nước thô|Điện": "KTAT-Điện", "HÓA|HT xử lý nước khử khoáng|Điện": "KTAT-Điện", "HÓA|HT xử lý nước thải|Điện": "KTAT-Điện", "HÓA|HT CPP|Điện": "KTAT-Điện", "HÓA|HT giám sát nước lò|Điện": "KTAT-Điện", "HÓA|HT châm hóa chất xử lý nước lò|Điện": "KTAT-Điện", "HÓA|Nhà thí nghiệm hóa|Điện": "KTAT-Điện", "HÓA|HT sản xuất Hydro|Điện": "KTAT-Điện", "HÓA|HT quan trắc nước|Điện": "KTAT-Điện", "HÓA|HT sản xuất nước sinh hoạt|Điện": "KTAT-Điện", "HÓA|HT PCCC chữa cháy bằng nước|Điện": "KTAT-Điện", "HÓA|HT PCCC báo cháy Trung tâm|Điện": "KTAT-Điện", "HÓA|HT PCCC chữa cháy bằng FM200|Điện": "KTAT-Điện", "HÓA|HT PCCC chữa cháy bằng CO2|Điện": "KTAT-Điện", "HÓA|HT nâng hạ|Điện": "KTAT-Điện", "HÓA|HT Thang máy|Điện": "KTAT-Điện", "HÓA|HT chiếu sáng|Điện": "KTAT-Điện", "HÓA|HT HVAC|Điện": "KTAT-Điện", "HÓA|HT tiếp địa, chống sét|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT cẩu trục bốc dỡ CSU|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT MĐPĐ|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT băng tải|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT tháp chuyển tiếp|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT sàng rung nghiền thô|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT vệ sinh dập bụi|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT Tripper car|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT hút bụi|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT lấy mẫu than|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT tách sắt tách tạp vật|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT nước thải nhiễm than|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT cầu cảng|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT PCCC chữa cháy bằng nước|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT PCCC báo cháy Trung tâm|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT PCCC chữa cháy bằng FM200|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT PCCC chữa cháy bằng CO2|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT nâng hạ|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT Thang máy|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT chiếu sáng|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT HVAC|Điện": "KTAT-Điện", "NHIÊN LIỆU|HT tiếp địa, chống sét|Điện": "KTAT-Điện", "LÒ|HT Hơi nước|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT Nghiền than|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT Vòi đốt|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT Khói gió|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT Thổi bụi|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT SCR|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT Quạt Purge và Scanner|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT Nước thải Lò hơi|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT Dầu đốt lò|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT giám sát lủng lò BTLD|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT nhà dầu|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT PCCC chữa cháy bằng nước|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT PCCC báo cháy Trung tâm|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT PCCC chữa cháy bằng FM200|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT PCCC chữa cháy bằng CO2|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT nâng hạ|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT Thang máy|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT chiếu sáng|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT HVAC|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT tiếp địa, chống sét|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT nước cấp|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT nước ngưng|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT hơi tự dùng|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT hơi chèn|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT chân không Bình ngưng|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT xi phông Bình ngưng|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT bypass|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT nhớt chèn-MF|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT Stator-MF|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT Hydro-MF|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT bi làm sạch Bình ngưng|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT nước tuần hoàn|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT nước hở|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT nước kín|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT giám sát bảo vệ Tuabin máy phát TSI|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT van điều khiển Tuabin chính|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT hơi trích Tuabin|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT Tuabin chính|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT PLC điều khiển HT lọc rác trạm tuần hoàn|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT PLC điều khiển bộ lọc tự làm sạch|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT PCCC chữa cháy bằng nước|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT PCCC báo cháy Trung tâm|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT PCCC chữa cháy bằng FM200|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT PCCC chữa cháy bằng CO2|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT nâng hạ|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT Thang máy|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT chiếu sáng|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT HVAC|Kiểm nhiệt": "KTAT-TD DK", "TUABIN|HT tiếp địa, chống sét|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT thải xỉ đáy lò|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT vận chuyển tro bay|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT lọc bụi tĩnh điện ESP|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT Silo tro|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT khử lưu huỳnh bằng nước biển SWFGD|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT lưu trữ và hóa hơi Amoniac|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT châm Clo|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT Máy nén khí|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT quan trắc khí|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT PCCC chữa cháy bằng nước|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT PCCC báo cháy Trung tâm|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT PCCC chữa cháy bằng FM200|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT PCCC chữa cháy bằng CO2|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT nâng hạ|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT Thang máy|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT chiếu sáng|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT HVAC|Kiểm nhiệt": "KTAT-TD DK", "HT PHỤ BOP|HT tiếp địa, chống sét|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT xử lý nước thô|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT xử lý nước khử khoáng|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT xử lý nước thải|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT CPP|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT giám sát nước lò|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT châm hóa chất xử lý nước lò|Kiểm nhiệt": "KTAT-TD DK", "HÓA|Nhà thí nghiệm hóa|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT sản xuất Hydro|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT quan trắc nước|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT sản xuất nước sinh hoạt|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT PCCC chữa cháy bằng nước|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT PCCC báo cháy Trung tâm|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT PCCC chữa cháy bằng FM200|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT PCCC chữa cháy bằng CO2|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT nâng hạ|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT Thang máy|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT chiếu sáng|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT HVAC|Kiểm nhiệt": "KTAT-TD DK", "HÓA|HT tiếp địa, chống sét|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT cẩu trục bốc dỡ CSU|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT MĐPĐ|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT băng tải|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT tháp chuyển tiếp|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT sàng rung nghiền thô|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT vệ sinh dập bụi|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT Tripper car|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT hút bụi|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT lấy mẫu than|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT tách sắt tách tạp vật|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT nước thải nhiễm than|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT cầu cảng|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT PCCC chữa cháy bằng nước|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT PCCC báo cháy Trung tâm|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT PCCC chữa cháy bằng FM200|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT PCCC chữa cháy bằng CO2|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT nâng hạ|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT Thang máy|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT chiếu sáng|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT HVAC|Kiểm nhiệt": "KTAT-TD DK", "NHIÊN LIỆU|HT tiếp địa, chống sét|Kiểm nhiệt": "KTAT-TD DK", "LÒ|HT Hơi nước|DCS/PLC": "KTAT-TD DK", "LÒ|HT Nghiền than|DCS/PLC": "KTAT-TD DK", "LÒ|HT Vòi đốt|DCS/PLC": "KTAT-TD DK", "LÒ|HT Khói gió|DCS/PLC": "KTAT-TD DK", "LÒ|HT Thổi bụi|DCS/PLC": "KTAT-TD DK", "LÒ|HT SCR|DCS/PLC": "KTAT-TD DK", "LÒ|HT Quạt Purge và Scanner|DCS/PLC": "KTAT-TD DK", "LÒ|HT Nước thải Lò hơi|DCS/PLC": "KTAT-TD DK", "LÒ|HT Dầu đốt lò|DCS/PLC": "KTAT-TD DK", "LÒ|HT giám sát lủng lò BTLD|DCS/PLC": "KTAT-TD DK", "LÒ|HT nhà dầu|DCS/PLC": "KTAT-TD DK", "LÒ|HT PCCC chữa cháy bằng nước|DCS/PLC": "KTAT-TD DK", "LÒ|HT PCCC báo cháy Trung tâm|DCS/PLC": "KTAT-TD DK", "LÒ|HT PCCC chữa cháy bằng FM200|DCS/PLC": "KTAT-TD DK", "LÒ|HT PCCC chữa cháy bằng CO2|DCS/PLC": "KTAT-TD DK", "LÒ|HT nâng hạ|DCS/PLC": "KTAT-TD DK", "LÒ|HT Thang máy|DCS/PLC": "KTAT-TD DK", "LÒ|HT chiếu sáng|DCS/PLC": "KTAT-TD DK", "LÒ|HT HVAC|DCS/PLC": "KTAT-TD DK", "LÒ|HT tiếp địa, chống sét|DCS/PLC": "KTAT-TD DK", "TUABIN|HT nước cấp|DCS/PLC": "KTAT-TD DK", "TUABIN|HT nước ngưng|DCS/PLC": "KTAT-TD DK", "TUABIN|HT hơi tự dùng|DCS/PLC": "KTAT-TD DK", "TUABIN|HT hơi chèn|DCS/PLC": "KTAT-TD DK", "TUABIN|HT chân không Bình ngưng|DCS/PLC": "KTAT-TD DK", "TUABIN|HT xi phông Bình ngưng|DCS/PLC": "KTAT-TD DK", "TUABIN|HT bypass|DCS/PLC": "KTAT-TD DK", "TUABIN|HT nhớt chèn-MF|DCS/PLC": "KTAT-TD DK", "TUABIN|HT Stator-MF|DCS/PLC": "KTAT-TD DK", "TUABIN|HT Hydro-MF|DCS/PLC": "KTAT-TD DK", "TUABIN|HT bi làm sạch Bình ngưng|DCS/PLC": "KTAT-TD DK", "TUABIN|HT nước tuần hoàn|DCS/PLC": "KTAT-TD DK", "TUABIN|HT nước hở|DCS/PLC": "KTAT-TD DK", "TUABIN|HT nước kín|DCS/PLC": "KTAT-TD DK", "TUABIN|HT giám sát bảo vệ Tuabin máy phát TSI|DCS/PLC": "KTAT-TD DK", "TUABIN|HT van điều khiển Tuabin chính|DCS/PLC": "KTAT-TD DK", "TUABIN|HT hơi trích Tuabin|DCS/PLC": "KTAT-TD DK", "TUABIN|HT Tuabin chính|DCS/PLC": "KTAT-TD DK", "TUABIN|HT PLC điều khiển HT lọc rác trạm tuần hoàn|DCS/PLC": "KTAT-TD DK", "TUABIN|HT PLC điều khiển bộ lọc tự làm sạch|DCS/PLC": "KTAT-TD DK", "TUABIN|HT PCCC chữa cháy bằng nước|DCS/PLC": "KTAT-TD DK", "TUABIN|HT PCCC báo cháy Trung tâm|DCS/PLC": "KTAT-TD DK", "TUABIN|HT PCCC chữa cháy bằng FM200|DCS/PLC": "KTAT-TD DK", "TUABIN|HT PCCC chữa cháy bằng CO2|DCS/PLC": "KTAT-TD DK", "TUABIN|HT nâng hạ|DCS/PLC": "KTAT-TD DK", "TUABIN|HT Thang máy|DCS/PLC": "KTAT-TD DK", "TUABIN|HT chiếu sáng|DCS/PLC": "KTAT-TD DK", "TUABIN|HT HVAC|DCS/PLC": "KTAT-TD DK", "TUABIN|HT tiếp địa, chống sét|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT thải xỉ đáy lò|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT vận chuyển tro bay|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT lọc bụi tĩnh điện ESP|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT Silo tro|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT khử lưu huỳnh bằng nước biển SWFGD|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT lưu trữ và hóa hơi Amoniac|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT châm Clo|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT Máy nén khí|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT quan trắc khí|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT PCCC chữa cháy bằng nước|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT PCCC báo cháy Trung tâm|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT PCCC chữa cháy bằng FM200|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT PCCC chữa cháy bằng CO2|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT nâng hạ|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT Thang máy|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT chiếu sáng|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT HVAC|DCS/PLC": "KTAT-TD DK", "HT PHỤ BOP|HT tiếp địa, chống sét|DCS/PLC": "KTAT-TD DK", "HÓA|HT xử lý nước thô|DCS/PLC": "KTAT-TD DK", "HÓA|HT xử lý nước khử khoáng|DCS/PLC": "KTAT-TD DK", "HÓA|HT xử lý nước thải|DCS/PLC": "KTAT-TD DK", "HÓA|HT CPP|DCS/PLC": "KTAT-TD DK", "HÓA|HT giám sát nước lò|DCS/PLC": "KTAT-TD DK", "HÓA|HT châm hóa chất xử lý nước lò|DCS/PLC": "KTAT-TD DK", "HÓA|Nhà thí nghiệm hóa|DCS/PLC": "KTAT-TD DK", "HÓA|HT sản xuất Hydro|DCS/PLC": "KTAT-TD DK", "HÓA|HT quan trắc nước|DCS/PLC": "KTAT-TD DK", "HÓA|HT sản xuất nước sinh hoạt|DCS/PLC": "KTAT-TD DK", "HÓA|HT PCCC chữa cháy bằng nước|DCS/PLC": "KTAT-TD DK", "HÓA|HT PCCC báo cháy Trung tâm|DCS/PLC": "KTAT-TD DK", "HÓA|HT PCCC chữa cháy bằng FM200|DCS/PLC": "KTAT-TD DK", "HÓA|HT PCCC chữa cháy bằng CO2|DCS/PLC": "KTAT-TD DK", "HÓA|HT nâng hạ|DCS/PLC": "KTAT-TD DK", "HÓA|HT Thang máy|DCS/PLC": "KTAT-TD DK", "HÓA|HT chiếu sáng|DCS/PLC": "KTAT-TD DK", "HÓA|HT HVAC|DCS/PLC": "KTAT-TD DK", "HÓA|HT tiếp địa, chống sét|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT cẩu trục bốc dỡ CSU|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT MĐPĐ|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT băng tải|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT tháp chuyển tiếp|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT sàng rung nghiền thô|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT vệ sinh dập bụi|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT Tripper car|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT hút bụi|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT lấy mẫu than|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT tách sắt tách tạp vật|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT nước thải nhiễm than|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT cầu cảng|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT PCCC chữa cháy bằng nước|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT PCCC báo cháy Trung tâm|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT PCCC chữa cháy bằng FM200|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT PCCC chữa cháy bằng CO2|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT nâng hạ|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT Thang máy|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT chiếu sáng|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT HVAC|DCS/PLC": "KTAT-TD DK", "NHIÊN LIỆU|HT tiếp địa, chống sét|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT Máy phát điện, kích từ|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT MBA chính, tự dùng|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT Trạm phân phối 500kV|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT máy cắt đầu cực GCB|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 11kV phần TM|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 0.4kV phần TM|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT DC, UPS, Ắc qui|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT máy phát điện dự phòng EDG|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 11kV phần DC|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 0.4kV phần DC|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT giám sát lỗi điện FMS|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT giám sát sân trạm|Cơ nhiệt": "KTAT-Điện", "ĐIỆN|HT Máy phát điện, kích từ|Điện": "KTAT-Điện", "ĐIỆN|HT MBA chính, tự dùng|Điện": "KTAT-Điện", "ĐIỆN|HT Trạm phân phối 500kV|Điện": "KTAT-Điện", "ĐIỆN|HT máy cắt đầu cực GCB|Điện": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 11kV phần TM|Điện": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 0.4kV phần TM|Điện": "KTAT-Điện", "ĐIỆN|HT DC, UPS, Ắc qui|Điện": "KTAT-Điện", "ĐIỆN|HT máy phát điện dự phòng EDG|Điện": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 11kV phần DC|Điện": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 0.4kV phần DC|Điện": "KTAT-Điện", "ĐIỆN|HT giám sát lỗi điện FMS|Điện": "KTAT-Điện", "ĐIỆN|HT giám sát sân trạm|Điện": "KTAT-Điện", "ĐIỆN|HT Máy phát điện, kích từ|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT MBA chính, tự dùng|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT Trạm phân phối 500kV|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT máy cắt đầu cực GCB|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 11kV phần TM|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 0.4kV phần TM|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT DC, UPS, Ắc qui|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT máy phát điện dự phòng EDG|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 11kV phần DC|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT điện tự dùng 0.4kV phần DC|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT giám sát lỗi điện FMS|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT giám sát sân trạm|Kiểm nhiệt": "KTAT-Điện", "ĐIỆN|HT Máy phát điện, kích từ|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT MBA chính, tự dùng|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT Trạm phân phối 500kV|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT máy cắt đầu cực GCB|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT điện tự dùng 11kV phần TM|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT điện tự dùng 0.4kV phần TM|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT DC, UPS, Ắc qui|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT máy phát điện dự phòng EDG|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT điện tự dùng 11kV phần DC|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT điện tự dùng 0.4kV phần DC|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT giám sát lỗi điện FMS|DCS/PLC": "KTAT-TD DK", "ĐIỆN|HT giám sát sân trạm|DCS/PLC": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS ABB|Cơ nhiệt": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển PLC|Cơ nhiệt": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS Toshiba|Cơ nhiệt": "KTAT-TD DK", "ĐIỀU KHIỂN|HT giám sát rung động VMS|Cơ nhiệt": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS Emerson|Cơ nhiệt": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS ABB|Điện": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển PLC|Điện": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS Toshiba|Điện": "KTAT-TD DK", "ĐIỀU KHIỂN|HT giám sát rung động VMS|Điện": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS Emerson|Điện": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS ABB|Kiểm nhiệt": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển PLC|Kiểm nhiệt": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS Toshiba|Kiểm nhiệt": "KTAT-TD DK", "ĐIỀU KHIỂN|HT giám sát rung động VMS|Kiểm nhiệt": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS Emerson|Kiểm nhiệt": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS ABB|DCS/PLC": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển PLC|DCS/PLC": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS Toshiba|DCS/PLC": "KTAT-TD DK", "ĐIỀU KHIỂN|HT giám sát rung động VMS|DCS/PLC": "KTAT-TD DK", "ĐIỀU KHIỂN|HT điều khiển DCS Emerson|DCS/PLC": "KTAT-TD DK", "CÔNG NGHỆ THÔNG TIN|HT SCADA|Cơ nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Thông tin liên lạc|Cơ nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Camera giám sát|Cơ nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Thu thập dữ liệu giám sát môi trường|Cơ nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT hỗ trợ quản trị, khai thác số liệu vận hành IOT|Cơ nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT triều ký|Cơ nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT mạng LAN|Cơ nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT SCADA|Điện": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Thông tin liên lạc|Điện": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Camera giám sát|Điện": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Thu thập dữ liệu giám sát môi trường|Điện": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT hỗ trợ quản trị, khai thác số liệu vận hành IOT|Điện": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT triều ký|Điện": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT mạng LAN|Điện": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT SCADA|Kiểm nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Thông tin liên lạc|Kiểm nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Camera giám sát|Kiểm nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Thu thập dữ liệu giám sát môi trường|Kiểm nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT hỗ trợ quản trị, khai thác số liệu vận hành IOT|Kiểm nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT triều ký|Kiểm nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT mạng LAN|Kiểm nhiệt": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT SCADA|DCS/PLC": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Thông tin liên lạc|DCS/PLC": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Camera giám sát|DCS/PLC": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Thu thập dữ liệu giám sát môi trường|DCS/PLC": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT hỗ trợ quản trị, khai thác số liệu vận hành IOT|DCS/PLC": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT triều ký|DCS/PLC": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT mạng LAN|DCS/PLC": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT SCADA|IT": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Thông tin liên lạc|IT": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Camera giám sát|IT": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT Thu thập dữ liệu giám sát môi trường|IT": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT hỗ trợ quản trị, khai thác số liệu vận hành IOT|IT": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT triều ký|IT": "KTAT-IT", "CÔNG NGHỆ THÔNG TIN|HT mạng LAN|IT": "KTAT-IT"}, "devices": {"HT cẩu trục bốc dỡ CSU": ["CSU01", "CSU02"], "HT MĐPĐ": ["MĐPĐ A", "MĐPĐ B", "MĐPĐ C"], "HT băng tải": ["BC01", "BC02", "BC03", "BC04", "BC05", "BC06", "BC07", "BC08", "BC09", "BC10A", "BC10B", "BC11A", "BC11B", "BC12A", "BC12B", "BC13", "BC14", "BC15", "BC16", "BC17"], "HT tháp chuyển tiếp": ["Tháp chuyển tiếp 01", "Tháp chuyển tiếp 02", "Tháp chuyển tiếp 03", "Tháp chuyển tiếp 04", "Tháp chuyển tiếp 05", "Tháp chuyển tiếp 06", "Tháp chuyển tiếp 07", "Tháp chuyển tiếp 08", "Tháp chuyển tiếp 09", "Tháp chuyển tiếp 10", "Tháp chuyển tiếp 11", "Tháp chuyển tiếp 12", "Tháp chuyển tiếp 13", "Tháp chuyển tiếp 14"], "HT sàng rung nghiền thô": ["Máy nghiền thô A", "Máy nghiền thô B", "Sàng rung A", "Sàng rung B"], "HT vệ sinh dập bụi": ["Súng phun sương kho than", "Tường nước kho than", "Phun sương băng tải", "Bơm cấp nước dập bụi", "Đường ống cấp nước vệ sinh, dập bụi các tháp, băng tải"], "HT Tripper car": ["Tripper car A", "Tripper car B"], "HT hút bụi": ["HT hút bụi DE-01", "HT hút bụi DE-02", "HT hút bụi DE-03", "HT hút bụi DE-04", "HT hút bụi DE-05", "HT hút bụi DE-06 (JT08)", "HT hút bụi DE-07 (JT09 mới)", "HT hút bụi DE-08 (Đầu BC12)", "HT hút bụi DE-09 (Cuối BC12)", "HT hút bụi DE-10 (Tripper car A)", "HT hút bụi DE-11 (Tripper car B)"], "HT lấy mẫu than": ["HT lấy mẫu than SS-01", "HT lấy mẫu than SS-02"], "HT tách sắt tách tạp vật": ["HT tách tạp vật", "HT tách sắt MS-01", "HT tách sắt MS-02A", "HT tách sắt MS-02B", "HT tách sắt MS-03A", "HT tách sắt MS-03B", "HT tách sắt MS-04"], "HT nước thải nhiễm than": ["Hố nước nhiễm than cầu cảng số 1", "Hố nước nhiễm than cầu cảng số 2", "Hố nước nhiễm than cầu cảng số 3", "Hố nước nhiễm than cầu cảng số 4", "Hố nước nhiễm than cầu cảng số 5", "Hố nước nhiễm than cầu cảng số 6", "Hố nước nhiễm than cầu cảng số 7", "Hố nước nhiễm than cầu cảng số 8", "Hố nước nhiễm than cầu cảng số 9", "Hố nước nhiễm than cầu cảng số 10", "Hố nước nhiễm than cầu cảng số 11", "Hố nước nhiễm than cầu cảng số 12", "Hố nước nhiễm than cầu cảng số 13", "Hố nước nhiễm than BC03", "Hố nước nhiễm than BC04", "Hố nước nhiễm than BC11", "Hố nước nhiễm than BC14", "Bể nước nhiễm than kho than VT4", "Bể nước nhiễm than kho than VT4E"], "HT cầu cảng": ["Hệ thống nước vệ sinh cầu cảng", "Tấm đệm va cầu cảng"]}};
+
+// ==ENGINE_START==
+const TOMAY = ['NL','S1','S2','S3','Com','Hóa'];
+const LOAI = ['Cơ nhiệt','Điện','Kiểm nhiệt','DCS/PLC','IT'];
+const MUCDO = ['','Quan trọng','Rất quan trọng','Bình thường'];
+const THAOTAC = ['Kiểm tra, khắc phục','Kiểm tra đánh giá','Kiểm tra','Vệ sinh','Thay thế','Bảo dưỡng','Bảo dưỡng RCM','Bảo dưỡng kiểm tra định kỳ','Sửa chữa','Lắp đặt','Tháo dỡ','Cải tiến','Kiểm định','Hiệu chuẩn','Lấy mẫu','Tiểu tu','Trung tu','Đại tu'];
+const TINHTRANG = ['hư hỏng','không chạy được','không khởi động được','nhảy CB','nhảy bảo vệ','quá tải','rung cao','nhiệt độ cao','kêu bất thường','rò rỉ','kẹt','tắc nghẽn','lệch băng','rách băng','mòn','chập chờn tín hiệu','mất tín hiệu','mất truyền thông','mất nguồn','cách điện thấp','không sáng','không hoạt động','không hiển thị','không lên áp','báo lỗi','chạm đất','bong tróc','nứt','gãy','thủng','lủng','bể','hở','mục','bung','đứt','xì nước','xì nhớt'];
+const DEFAULT_AREA = 'NHIÊN LIỆU';
+
+function fold(s){
+  return Array.from(String(s).normalize('NFC')).map(c=>{
+    if(c==='đ'||c==='Đ') return 'd';
+    return c.normalize('NFD')[0].toLowerCase();
+  }).join('');
+}
+function pad2(n){ return String(n).padStart(2,'0'); }
+function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+
+// Hệ thống nhiên liệu: [tên HT, [[regex đã bỏ dấu, điểm], ...]]
+// Điểm theo 3 tầng (lấy điểm CAO NHẤT của mỗi HT, mỗi từ khoá phụ +0.5):
+//  14 = hệ thống chuyên biệt (PCCC, lấy mẫu, hút bụi, tách sắt, tời, nước nhiễm than...) – thắng vị trí đặt
+//  15 = máy chính (CSU, MĐPĐ, Tripper car) – thiết bị gắn trên máy (tời, máy lạnh, dập bụi, băng tải cần…) thuộc HT máy
+//  10 = dập bụi / nước dịch vụ
+//  13 = cánh lật, tấm chống mài mòn → luôn HT tháp chuyển tiếp (thắng mã BC)
+//  ≤8 = vị trí chung (băng tải BCxx, tháp xx) và chi tiết phổ biến
+// (Rút từ ~3.000 tồn tại PXNL trong BC_SCN_12, 2021–2026)
+const SYS_RULES = [
+ ['HT PCCC chữa cháy bằng FM200', [[/fm ?200/,16]]],
+ ['HT PCCC chữa cháy bằng CO2', [[/\bco ?2\b(?!.*(binh bot|tu chua chay|tu dung binh))/,15]]],
+ ['HT PCCC báo cháy Trung tâm', [[/bao chay|dau bao khoi|dau bao nhiet|tu bao chay|\bfacp\b/,15]]],
+ ['HT PCCC chữa cháy bằng nước', [[/chua chay|chu chay|cuu hoa|\bpccc\b|sprinkler|deluge|tru nuoc chua|binh chua chay|binh bot/,14],[/van thuy ngan/,6]]],
+ ['HT lấy mẫu than', [[/lay mau|bo lay mau|\bss\s?-?\s?0?[12]\b|sampling|can than|tra mau|cat mau|chua mau/,14]]],
+ ['HT tách sắt tách tạp vật', [[/tach sat|tach tap|nam cham|kim loai|\bms\s?-?\s?0?\d/,14]]],
+ ['HT hút bụi', [[/hut bui|loc bui|tui loc|loc tay ao|\bde\s?-?\s?0?\d{1,2}\b/,14]]],
+ ['HT nâng hạ', [[/toi dien|\btoi\b|pa ?lang|palang|cau truc treo|tai dien/,14],[/nang ha(?! can)/,4],[/cau truc(?! boc do)/,4]]],
+ ['HT sàng rung nghiền thô', [[/nghien tho|sang rung|san rung|may nghien|\bmn ?[ab]\b|\bvs\s?-?\s?0?[12]/,14]]],
+ ['HT nước thải nhiễm than', [[/nhiem than|nuoc thai(?! sau)|bom chim|ho bom|ho gas|(?<!dong )ho nuoc|ho thu|be lang|cong thoat/,14]]],
+ ['HT tiếp địa, chống sét', [[/tiep dia|chong set|kim thu set|thu loi/,14]]],
+ ['HT Thang máy', [[/thang may/,15]]],
+ ['HT HVAC', [[/may lanh|dieu hoa|hvac|thong gio|quat hut mui|quat thong/,14]]],
+ ['HT chiếu sáng', [[/chieu sang|bong den|den pha|den led|tru den|pha led|den duong/,13],[/đèn(?!\s*(báo|còi|hiển|tín))/i,6,'raw']]],
+ ['HT cẩu trục bốc dỡ CSU', [[/\bcsu|ship ?unloader|boc do|dong tau|mam cap/,15],[/\bgau\b|quay gau/,4]]],
+ ['HT MĐPĐ', [[/mdpd|\bm?dpd|\bmpd|danh pha dong|danh phat dong|danh pha|pha dong|phat dong|danh dong|stacker|reclaimer|\bsr\s?-?\s?0?[1-3][abc]?\b|\bsr[abc]\b|\bpd[abc]\b/,15],[/guong gau|gau mu?c/,9],[/cuon cap|neo bao|kep ray|bang tai can|toc do gio|huong gio/,8],[/duong ray|banh xe|ong mo|tu mo|num mo|bom mo|thuy luc/,4],[/\bgau\b|may xuc/,4]]],
+ ['HT Tripper car', [[/tripper|xe trut|\btr\s?-?\s?0?[12][ab]?\b/,15],[/bunker/,6]]],
+ ['HT vệ sinh dập bụi', [[/dap bui|phun suong|tuong suong|tuong nuoc|sau xu ly/,10],[/nuoc service|bom service|service|nuoc dich vu|nuoc sinh hoat|bec phun|pet phun|sung phun|rulo nuoc|cuon rulo|tru cap nuoc|tru nuoc|sung nuoc|dong ho nuoc|cong to nuoc|van sung|cuon voi|\bbec\b|\bbet\b|bom cap nuoc|nuoc ve sinh/,9],[/ong nuoc|duong nuoc|van nuoc|bom nuoc/,5]]],
+ ['HT cầu cảng', [[/fender|tam dem va|bich neo|dem va/,14],[/cau cang/,6]]],
+ ['HT tháp chuyển tiếp', [[/canh lat|\bcfd\b|chong mai mon/,13],[/thap chuyen tiep|\bthct\b|thap ct/,8],[/cua cuon|cua so|cua tham|cua kinh|ton thap|vach ton|tuong ton|hop do tai|\bhdt\b|chute|mang xa|mang chuyen|may gat|cau thang|lan can|san thao tac/,8],[/\b(jt|thap)\s?-?\s?0?\d{1,2}\b|\btc\s?-?\s?0?\d{1,2}\b|\bthap\b/,4]]],
+ ['HT băng tải', [[/bang tai|bang chuyen/,5],[/\bbc\s?-?\s?0?\d/,5],[/con lan|puli|puly|pulley|\btang\b|thanh gat|gat than|cao su|lech bang|day giat|moi noi|goi truc|tu lcp|\blcp\b|tao cang|tu local|tu dien/,3]]],
+];
+
+// Loại tồn tại: nhận theo từ khoá xuất hiện SỚM nhất (vật chính thường đứng đầu cụm)
+const LOAI_RULES = [
+ ['IT', /camera|mang lan|scada|may tinh|server|wifi|cap quang|may in\b|switch mang|router|man hinh giam sat/],
+ ['DCS/PLC', /\bplc\b|\bdcs\b|\bhmi\b|\bcpu\b|remote ?i\/?o|et ?200|profibus|profinet|card (di|do|ai|ao)\b|module|tu plc|bo dieu khien|\bs7\b/],
+ ['Kiểm nhiệt', /cam bien|sensor|cong tac|switch|transmitter|can bang|load ?cell|dong ho|do luong|do nhiet|do muc|do rung|nhiet do|ap suat|luu luong|dau do|detector|encoder|bao muc|tin hieu/],
+ ['Điện', /dong co|motor|\bmcc\b|tu dien|tu mc|\bcb\b|aptomat|contactor|cong tac to|khoi dong tu|bien tan|vfd|ro le|relay|nguon|\bmba\b|may bien ap|cau chi|day dien|cap dien|cap luc|cap nguon|dau cos|cau dao|\bden\b|chieu sang|ac quy|\bups\b|tu phan phoi|tu mv|tu lv|nut nhan|nut dung khan|phanh dien tu|dien tro|tiep dia|chong set/],
+];
+
+const VERB_RULES = [
+ [/\b(?:bao duong )?rcm\b/,'Bảo dưỡng RCM',6],
+ [/\b(?:(?:bao duong|kiem tra) )?dinh ky\b/,'Bảo dưỡng kiểm tra định kỳ',6],
+ [/\bkiem tra danh gia\b/,'Kiểm tra đánh giá',2],
+ [/\b(?:can )?(?:thay the|thay moi|thay)\b/,'Thay thế',5],
+ [/\bve sinh\b/,'Vệ sinh',4],
+ [/\bbao duong\b/,'Bảo dưỡng',4],
+ [/\bkiem dinh\b/,'Kiểm định',4],
+ [/\bhieu chuan\b/,'Hiệu chuẩn',4],
+ [/\blap dat\b/,'Lắp đặt',4],
+ [/\bthao do\b/,'Tháo dỡ',4],
+ [/\bcai tien\b/,'Cải tiến',4],
+ [/\btieu tu\b/,'Tiểu tu',4],[/\btrung tu\b/,'Trung tu',4],[/\bdai tu\b/,'Đại tu',4],
+ [/\bsua chua\b/,'Sửa chữa',3],
+ [/\bkhac phuc\b/,'Kiểm tra, khắc phục',1],
+ [/\bkiem tra\b/,'Kiểm tra',1],
+];
+
+// Tình trạng: thứ tự = ưu tiên. Hàm r() giữ nguyên chữ gốc người dùng gõ (có dấu, viết thường).
+const keepRaw=(m,raw)=>raw.toLowerCase().replace(/\s+/g,' ');
+const STATUS_RULES = [
+ [/\b(mat|khong co|khong nhan|khong len) tin hieu\b/,()=>'mất tín hiệu'],
+ [/\bloi tin hieu\b/,()=>'lỗi tín hiệu'],
+ [/\bchap chon( tin hieu)?\b/,m=>'chập chờn'+(m[1]?' tín hiệu':'')],
+ [/\b(mat|loi) (truyen thong|ket noi)\b/,m=>(m[1]==='mat'?'mất':'lỗi')+' '+(m[2]==='ket noi'?'kết nối':'truyền thông')],
+ [/\b(mat nguon|khong co nguon|khong nguon|mat dien)\b/,()=>'mất nguồn'],
+ [/\bkhong (chay|van hanh)( duoc)?\b/,()=>'không chạy được'],
+ [/\bkhong khoi dong( duoc)?\b/,()=>'không khởi động được'],
+ [/\bkhong dung( duoc)?\b/,()=>'không dừng được'],
+ [/\bkhong (len ap|co ap)\b/,()=>'không lên áp'],
+ [/\bkhong sang\b/,()=>'không sáng'],
+ [/\bkhong hien thi\b/,()=>'không hiển thị'],
+ [/\bkhong (quay|di chuyen|chuyen|dong|mo|dieu khien|nang|ha|xoay)( duoc)?\b/,(m,raw)=>keepRaw(m,raw).replace(/( được)?$/,' được')],
+ [/\bkhong kin\b/,()=>'không kín'],
+ [/\bkhong (hoat dong|nhan|lam viec)\b/,()=>'không hoạt động'],
+ [/\bnhay (cb|aptomat|at|mcb)\b/,()=>'nhảy CB'],
+ [/\b(nhay bao ve|tac dong bao ve|trip|tri p|bao trip|nhay trip)\b/,()=>'nhảy bảo vệ'],
+ [/\b(qua tai|chay qua tai|qua dong|dong tang cao|dong cao)\b/,()=>'quá tải'],
+ [/\bcach dien thap|\bgiam cach dien\b/,()=>'cách điện thấp'],
+ [/\bcham dat\b/,()=>'chạm đất'],
+ [/\blech bang\b/,()=>'lệch băng'],
+ [/\b(rach|dut|xe) bang\b/,()=>'rách băng'],
+ [/\brung( cao| manh| lac)?\b/,()=>'rung cao'],
+ [/\b(qua nhiet|nhiet do (tang )?cao|nong|tang nhiet)\b/,()=>'nhiệt độ cao'],
+ [/\b(keu|on bat thuong|tieng on|tieng keu|tieng la)\b/,()=>'kêu bất thường'],
+ [/\b(ro|ri|xi) (nuoc|nhot|dau|mo|hoi|khi|than|bui)\b/,keepRaw],
+ [/\b(ro ri|ri nuoc|xi|ro qua van|ro(?! le))\b/,()=>'rò rỉ'],
+ [/\b(tac|nghen|nghet|tac nghen|bit)\b/,()=>'tắc nghẽn'],
+ [/\b(ket|bi ket)\b/,()=>'kẹt'],
+ [/\b(bong troc|bong nut|ri set|gi set|cong venh|mop meo|mop|bien dang|nut vo|gay vo|(?<!mai )mon|lung)\b/,keepRaw],
+ [/\bbi (bung moi noi|bung|be|vo|thung|lung|rach|ho|dut|gay|nut|mon|muc|cong|long|tuot|lech|trat|ca|tua|chay|hu hai|lo|sut|ri|xop|keo)\b/,(m,raw)=>keepRaw(m,raw).replace(/^b[iị]\s+/,'')],
+ [/\b(bao loi)\b/,()=>'báo lỗi'],
+ [/\b(hu hong|hu|hong|loi|su co|bat thuong)\b/,()=>'hư hỏng'],
+];
+
+// Bỏ 'la' (lá van), 'toi' (tời điện), 'can' (băng tải cần) khỏi danh sách từ đệm
+const FILLERS = new Set(['bi','dang','thi','da','se','hom','nay','em','anh','minh','xin','giup','vui']);
+
+// Dò trên chuỗi đã bỏ dấu, nhưng không nuốt phần đã dùng
+function makeScanner(text){
+  const t = String(text).normalize('NFC');
+  const f = fold(t);
+  const used = new Array(t.length).fill(false);
+  const prot = new Array(t.length).fill(false);
+  function protect(re){
+    const g=new RegExp(re.source,'g'); let m;
+    while((m=g.exec(f))){ if(!m[0].length){g.lastIndex++;continue;} for(let i=m.index;i<m.index+m[0].length;i++) prot[i]=true; }
+  }
+  function take(re, mapFn){
+    const g = new RegExp(re.source, 'g');
+    let m;
+    while((m = g.exec(f))){
+      if(m[0].length===0){ g.lastIndex++; continue; }
+      const a=m.index, b=a+m[0].length;
+      let clash=false; for(let i=a;i<b;i++) if(used[i]||prot[i]){clash=true;break;}
+      if(clash) continue;
+      for(let i=a;i<b;i++) used[i]=true;
+      return {m, raw:t.slice(a,b), out: mapFn?mapFn(m,t.slice(a,b)):null};
+    }
+    return null;
+  }
+  function rest(){
+    // các từ còn lại, giữ thứ tự gốc
+    const words=[]; const re=/[^\s,;]+/g; let m;
+    while((m=re.exec(t))){
+      const a=m.index,b=a+m[0].length; let any=false;
+      for(let i=a;i<b;i++) if(used[i]){any=true;break;}
+      if(any) continue;
+      let pr=false; for(let i=a;i<b;i++) if(prot[i]){pr=true;break;}
+      if(!pr && FILLERS.has(fold(m[0]))) continue;
+      words.push(m[0]);
+    }
+    return words.join(' ').replace(/^[\s\-–:.]+|[\s\-–:.]+$/g,'');
+  }
+  return {t,f,take,rest,protect};
+}
+
+// Chuẩn hoá mã thiết bị trong cụm tên (BC03, CSU01, Tripper car A...)
+function normalizeDeviceText(name){
+  let s = name;
+  const rep = (re, fn)=>{
+    const fs = fold(s); const g=new RegExp(re.source,'g'); let m, out='', last=0;
+    while((m=g.exec(fs))){ if(!m[0].length){g.lastIndex++;continue;} out += s.slice(last,m.index)+fn(m); last=m.index+m[0].length; }
+    s = out + s.slice(last);
+  };
+  rep(/\bbc\s?-?\s?0?(\d{1,2})(?:\s?([ab]))?\b/, m=>'BC'+pad2(+m[1])+(m[2]?m[2].toUpperCase():''));
+  rep(/\bbang tai\s*(so\s*)?0?(\d{1,2})\s?([ab])?\b/, m=>'băng tải BC'+pad2(+m[2])+(m[3]?m[3].toUpperCase():''));
+  rep(/\bcsu\s?-?\s?0?([12])\b/, m=>'CSU0'+m[1]);
+  rep(/\btripper( car)?\s*([ab])\b/, m=>'Tripper car '+m[2].toUpperCase());
+  rep(/\bmdpd\s*([abc])\b/, m=>'MĐPĐ '+m[1].toUpperCase());
+  rep(/\bthap chuyen tiep\s*(so\s*)?0?(\d{1,2})\b/, m=>'tháp chuyển tiếp '+pad2(+m[2]));
+  rep(/\btc\s?-?\s?0?(\d{1,2})\b/, m=>'tháp chuyển tiếp '+pad2(+m[1]));
+  rep(/\bde\s?-?\s?0?(\d{1,2})\b/, m=>'DE-'+pad2(+m[1]));
+  rep(/\bms\s?-?\s?0?(\d)(?:\s?([ab]))?\b/, m=>'MS-'+pad2(+m[1])+(m[2]?m[2].toUpperCase():''));
+  rep(/\bss\s?-?\s?0?([12])\b/, m=>'SS-'+pad2(+m[1]));
+  return s;
+}
+
+const ACCENT = [['dong co','động cơ'],['hop so','hộp số'],['khop noi','khớp nối'],['con lan','con lăn'],['cam bien','cảm biến'],['cong tac','công tắc'],['bang tai','băng tải'],['bom','bơm'],['quat','quạt'],['den chieu sang','đèn chiếu sáng'],['tu dien','tủ điện'],['may lanh','máy lạnh'],['cap nguon','cáp nguồn'],['puli','puly'],['cao su','cao su'],['gau','gàu'],['quay','quay'],['lech bang','lệch băng'],['day giat','dây giật'],['hanh trinh','hành trình'],['nuoc','nước'],['dap bui','dập bụi'],['cap','cấp'],['thap chuyen tiep','tháp chuyển tiếp'],['phanh','phanh'],['xich','xích'],['van','van'],['ro le','rơ le'],['bien tan','biến tần'],['tu plc','tủ PLC'],['may','máy'],['sang rung','sàng rung'],['nghien tho','nghiền thô'],['cau cang','cầu cảng'],['tach sat','tách sắt'],['lay mau','lấy mẫu'],['hut bui','hút bụi']];
+function restoreAccents(name){
+  if(fold(name)!==name.toLowerCase()) return name;   // đã có dấu thì giữ nguyên
+  let s=name;
+  for(const [a,b] of ACCENT){
+    const g=new RegExp('\\b'+a.replace(/ /g,'\\s+')+'\\b','gi');
+    s=s.replace(g,m=>m===m.toLowerCase()?b:cap(b));
+  }
+  return s;
+}
+
+function detectSystem(text){
+  const f = fold(text);
+  const scores = SYS_RULES.map(([name, rules])=>{
+    let best=0, why=null, hits=0;
+    for(const [re,w,on] of rules){ const m = (on==='raw'?String(text).toLowerCase():f).match(re); if(m){ hits++; if(w>best){ best=w; why=m[0]; } } }
+    return {name, sc: best ? best+0.5*(hits-1) : 0, why};
+  }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+  return scores;
+}
+
+function detectLoai(text){
+  const f = fold(text); let best=null;
+  for(const [name,re] of LOAI_RULES){
+    const m = re.exec(f);
+    if(!m) continue;
+    if(!best || m.index<best.pos || (m.index===best.pos && m[0].length>best.len)) best={name,pos:m.index,len:m[0].length,why:m[0]};
+  }
+  return best;
+}
+
+function analyze(text){
+  const res = {tomay:null, kks:'', thaotac:null, tinhtrang:'', ten:'', sys:null, sysAlt:[], sysWhy:'', loai:'Cơ nhiệt', loaiWhy:'', empty:true};
+  if(!String(text).trim()) return res;
+  res.empty=false;
+  const sc = makeScanner(text);
+  // KKS
+  const k = sc.take(/\b\d?[a-z]{3}\d{2}[a-z]{2}\d{3}\b/, (m,raw)=>raw.toUpperCase());
+  if(k) res.kks = k.out;
+  // Tổ máy
+  const tm = sc.take(/\bs([123])\b|\bto\s?(?:may\s?)?([123])\b|\bcom(?:mon)?\b/, m=> m[1]?('S'+m[1]) : m[2]?('S'+m[2]) : 'Com');
+  if(tm) res.tomay = tm.out;
+  // Thao tác xử lý (ưu tiên điểm cao)
+  let bestV=null;
+  for(const [re,label,pr] of VERB_RULES){
+    const h = sc.take(re, ()=>label);
+    if(h && (!bestV || pr>bestV.pr)) bestV={label,pr};
+  }
+  res.thaotac = bestV ? bestV.label : null;
+  // Tên thiết bị có chứa từ trạng thái (vd: cảm biến lệch băng) thì giữ nguyên
+  sc.protect(/\b(cam bien|cong tac|switch)\s+(lech bang|day giat|hanh trinh|tiem can|toc do|ap suat|nhiet do|muc|rach bang|tac than)\b/);
+  sc.protect(/\b(sang|san) rung\b|\bdong ho (nhiet|ap)|\bmat (co|khong) tai\b|\bnhanh (co|khong) tai\b|\btang bi dong\b|\bchong mai mon\b/);
+  // Tình trạng
+  const st=[];
+  for(const [re,fn] of STATUS_RULES){
+    const h = sc.take(re, (m,raw)=>fn(m,raw));
+    if(h && !st.includes(h.out)) st.push(h.out);
+  }
+  // Không khớp luật nào: lấy cụm đuôi sau "bị / không / báo" làm tình trạng nháp
+  if(!st.length){
+    const h = sc.take(/\b(bi|khong(?! tai| co tai)|bao(?! duong| ve| chay))\s+[^,;()]{2,40}$/, (m,raw)=>raw.replace(/^b[iị]\s+/i,'').trim());
+    if(h && h.out) st.push(h.out.charAt(0).toLowerCase()+h.out.slice(1));
+  }
+  // "hư hỏng" chung chung bị lấn bởi tình trạng cụ thể
+  const specific = st.filter(x=>x!=='hư hỏng');
+  res.tinhtrang = (specific.length?specific:st).slice(0,2).join(', ');
+  // Phần còn lại là tên thiết bị
+  let dev = sc.rest();
+  dev = normalizeDeviceText(restoreAccents(dev)).replace(/^cần\s+|\s+cần$/i,'');
+  res.ten = cap(dev);
+  // Hệ thống (quét trên cả câu gốc)
+  const full = text;
+  const sy = detectSystem(full);
+  if(sy.length){ res.sys=sy[0].name; res.sysWhy=sy[0].why; res.sysAlt=sy.slice(1,3).map(x=>x.name); }
+  // Loại: ưu tiên cụm thiết bị, không có thì dò cả câu
+  let lo = detectLoai(dev) || detectLoai(full);
+  if(lo){ res.loai=lo.name; res.loaiWhy=lo.why; }
+  return res;
+}
+
+function lookupNhom(area, sys, loai){
+  const key = area+'|'+sys+'|'+loai;
+  if(DATA.lookup[key]) return {g:DATA.lookup[key], exact:true};
+  if(loai==='IT'){
+    const k2='CÔNG NGHỆ THÔNG TIN|'+Object.keys(DATA.lookup).filter(x=>x.startsWith('CÔNG NGHỆ THÔNG TIN|')&&x.endsWith('|IT')).map(x=>x.split('|')[1])[0]+'|IT';
+    if(DATA.lookup[k2]) return {g:DATA.lookup[k2], exact:false};
+  }
+  return {g:'', exact:false};
+}
+
+// Công thức TEXTJOIN của ô "ĐỊA ĐIỂM"
+function buildDiaDiem(v){
+  if(!v.tomay||!v.area||!v.sys) return '';
+  const last = v.tomay + (v.mucdo?(' '+v.mucdo):'');
+  return [v.ten,'-',v.sys,'-',v.area,'-',last].filter(x=>x!=='' && x!=null).join(' ');
+}
+// Công thức ghép ô "NỘI DUNG TỒN TẠI" (đúng thứ tự trong file Excel)
+function buildNoiDung(v){
+  const H=v.thaotac||'', I=v.tinhtrang||'', J=v.ten||'', K=v.kks||'', E=v.sys||'', D=v.area||'', C=v.tomay||'', L=v.mucdo||'', F=v.loai||'';
+  const n = (...a)=>a.filter(x=>x!=='').length>0;
+  let s='';
+  if(H) s+=H;
+  if(I) s+=(n(H)?' ':'')+I;
+  if(J) s+=(n(H,I)?' ':'')+J;
+  if(K) s+=(n(H,I,J)?' ':'')+K;
+  if(E) s+=(n(H,I,J,K)?' ':'')+'('+E+')';
+  if(D) s+=(n(E,H,I,J,K)?' ':'')+'-'+D;
+  if(C) s+=(n(D,E,H,I,J,K)?' ':'')+'-'+C;
+  if(L) s+=(n(H,I,J,K)?' ':'')+L;
+  if(F) s+=(n(H,I,J,K,F)?' ':'')+'-'+F;
+  return s;
+}
+// ==ENGINE_END==
+
+// ---------- Giao diện ----------
+const $ = id=>document.getElementById(id);
+const manual = {};          // trường người dùng đã tự sửa
+let lastAuto = null;
+
+const CUSTOM_IDS=['tomay','area','sys','loai','mucdo'];
+function V(id){
+  const sel=document.getElementById(id);
+  if(sel.value==='__custom'){ const c=document.getElementById(id+'_custom'); return c?c.value.trim():''; }
+  return sel.value;
+}
+function syncCustom(id){
+  const sel=$(id), c=$(id+'_custom'); if(!c) return;
+  c.style.display = sel.value==='__custom' ? 'block' : 'none';
+}
+function fillSelect(sel, items, withBlank, withCustom){
+  sel.innerHTML='';
+  if(withBlank){ const o=document.createElement('option'); o.value=''; o.textContent='— chọn —'; sel.appendChild(o); }
+  items.forEach(x=>{ const o=document.createElement('option'); o.value=x; o.textContent=x===''?'(không ghi)':x; sel.appendChild(o); });
+  if(withCustom){ const o=document.createElement('option'); o.value='__custom'; o.textContent='✎ Tự điền…'; sel.appendChild(o); }
+}
+function systemsOf(area){ const a=DATA.areas.find(x=>x.name===area); return a?a.systems:[]; }
+
+function init(){
+  fillSelect($('tomay'), TOMAY, true, true);
+  fillSelect($('area'), DATA.areas.map(a=>a.name), false, true);
+  fillSelect($('loai'), LOAI, false, true);
+  fillSelect($('mucdo'), MUCDO, false, true);
+  fillSelect($('thaotac_sel'), THAOTAC.concat(['__custom']), false);
+  $('thaotac_sel').options[THAOTAC.length].textContent='✎ Tự điền…';
+  fillSelect($('tinhtrang_sel'), TINHTRANG, true, true);
+  $('area').value = DEFAULT_AREA;
+  fillSelect($('sys'), systemsOf(DEFAULT_AREA), true, true);
+  $('tomay').value='NL'; $('thaotac').value=THAOTAC[0]; syncThaotac(); syncTinhtrang();
+  const ex = ['động cơ băng tải BC03 bị hỏng','cảm biến cánh lật tháp 08 không có tín hiệu','đường ống nước chữa cháy dọc BC03 bị xì','cảm biến lệch băng BC05 chập chờn tín hiệu','camera quay gàu CSU01 chập chờn tín hiệu','con lăn băng tải BC07 kêu bất thường','thay động cơ bơm cấp nước dập bụi','đèn chiếu sáng tháp chuyển tiếp 05 không sáng','PLC MĐPĐ A mất truyền thông'];
+  ex.forEach(t=>{ const b=document.createElement('span'); b.className='chip'; b.textContent=t; b.onclick=()=>{ $('q').value=t; resetManual(); update(); }; $('examples').appendChild(b); });
+  CUSTOM_IDS.forEach(id=>{
+    const c=document.createElement('input'); c.type='text'; c.id=id+'_custom'; c.placeholder='Tự điền…'; c.style.cssText='display:none;margin-top:6px';
+    $(id).insertAdjacentElement('afterend', c);
+    c.addEventListener('input', ()=>onManual(id));
+    $(id).addEventListener('change', ()=>{ syncCustom(id); if($(id).value==='__custom') c.focus(); });
+  });
+  $('q').addEventListener('input', ()=>{ ['ten','thaotac','tinhtrang','kks'].forEach(k=>delete manual[k]); update(); });
+  $('thaotac_sel').addEventListener('change', ()=>{
+    const v=$('thaotac_sel').value;
+    if(v==='__custom'){ $('thaotac').style.display='block'; $('thaotac').focus(); }
+    else { $('thaotac').value=v; $('thaotac').style.display='none'; }
+    onManual('thaotac');
+  });
+  $('tinhtrang_sel').addEventListener('change', ()=>{
+    const v=$('tinhtrang_sel').value;
+    if(v==='__custom'){ $('tinhtrang').style.display='block'; $('tinhtrang').focus(); }
+    else { $('tinhtrang').value=v; $('tinhtrang').style.display='none'; }
+    onManual('tinhtrang');
+  });
+  ['tomay','area','sys','loai','thaotac','tinhtrang','ten','kks','mucdo'].forEach(id=>{
+    $(id).addEventListener('input', ()=>onManual(id));
+    $(id).addEventListener('change', ()=>onManual(id));
+  });
+  document.querySelectorAll('button[data-copy]').forEach(b=>b.onclick=()=>copyText($(b.dataset.copy).textContent, b));
+  $('copyAll').onclick=()=>copyText($('r_noidung').textContent+'\n'+$('r_diadiem').textContent, $('copyAll'));
+  $('reset').onclick=()=>{ $('q').value=''; CUSTOM_IDS.forEach(i=>{ if($(i+'_custom')) $(i+'_custom').value=''; }); resetManual(); $('area').value=DEFAULT_AREA; fillSelect($('sys'),systemsOf(DEFAULT_AREA),true,true); $('tomay').value='NL'; ['thaotac','tinhtrang','ten','kks'].forEach(i=>$(i).value=''); syncThaotac(); syncTinhtrang(); $('loai').value='Cơ nhiệt'; $('mucdo').value=''; update(); $('q').focus(); };
+  update();
+}
+function resetManual(){ Object.keys(manual).forEach(k=>delete manual[k]); }
+
+function onManual(id){
+  if(id==='area'){
+    fillSelect($('sys'), systemsOf(V('area')), true, true);
+    manual.sys=false;
+    if(V('area')==='HÓA' && !manual.tomay) $('tomay').value='Hóa';
+    if(V('area')==='NHIÊN LIỆU' && !manual.tomay) $('tomay').value='NL';
+  }
+  manual[id]=true;
+  renderOutputs();
+}
+
+function syncThaotac(){
+  const v=$('thaotac').value, sel=$('thaotac_sel');
+  if(THAOTAC.includes(v)){ sel.value=v; $('thaotac').style.display='none'; }
+  else if(v){ sel.value='__custom'; $('thaotac').style.display='block'; }
+  else { sel.value=THAOTAC[0]; $('thaotac').value=THAOTAC[0]; $('thaotac').style.display='none'; }
+}
+function syncTinhtrang(){
+  const v=$('tinhtrang').value, sel=$('tinhtrang_sel');
+  if(TINHTRANG.includes(v)){ sel.value=v; $('tinhtrang').style.display='none'; }
+  else if(v){ sel.value='__custom'; $('tinhtrang').style.display='block'; }
+  else { sel.value=''; $('tinhtrang').style.display='none'; }
+}
+function setIfAuto(id, val){ if(!manual[id]){ $(id).value = val; if(id==='thaotac') syncThaotac(); if(id==='tinhtrang') syncTinhtrang(); } }
+
+function update(){
+  const text = $('q').value;
+  const r = analyze(text);
+  lastAuto = r;
+  if(!manual.area) { /* khu vực mặc định giữ nguyên */ }
+  if(!r.empty){
+    if(r.tomay) setIfAuto('tomay', r.tomay);
+    if(r.sys && V('area')===DEFAULT_AREA){
+      if(!manual.sys) $('sys').value = r.sys;
+    } else if(!manual.sys && V('area')===DEFAULT_AREA){ $('sys').value=''; }
+    setIfAuto('loai', r.loai);
+    setIfAuto('thaotac', r.thaotac || 'Kiểm tra, khắc phục');
+    setIfAuto('tinhtrang', r.tinhtrang);
+    setIfAuto('ten', r.ten);
+    setIfAuto('kks', r.kks);
+  }
+  renderDevChips(); renderHints(r); renderOutputs();
+}
+
+function renderDevChips(){
+  const box=$('devs'); box.innerHTML='';
+  const list = DATA.devices[V('sys')]||[];
+  if(!list.length) return;
+  const lab=document.createElement('span'); lab.style.cssText='font-size:12px;color:var(--muted);align-self:center'; lab.textContent='Chọn nhanh vị trí:'; box.appendChild(lab);
+  list.forEach(d=>{ const b=document.createElement('span'); b.className='chip dev'; b.textContent=d; b.onclick=()=>pickDevice(d,list); box.appendChild(b); });
+}
+function pickDevice(d,list){
+  let name=$('ten').value.trim();
+  list.slice().sort((a,b)=>b.length-a.length).forEach(x=>{ if(name.endsWith(x)) name=name.slice(0,name.length-x.length).trim(); });
+  // BC03 đã nằm trong tên thì thay luôn
+  name = name.replace(/\bBC\d{2}[AB]?\b/g,'').replace(/\s{2,}/g,' ').trim();
+  $('ten').value = (name+' '+d).trim(); manual.ten=true; renderOutputs();
+}
+
+function renderHints(r){
+  const set=(id,t,warn)=>{ const e=$(id); e.className='hint'+(warn?' warn':''); e.innerHTML=t||''; };
+  ['h_tomay','h_area','h_tinhtrang','h_mucdo','h_thaotac'].forEach(i=>set(i,''));
+  if(r.empty){ set('h_sys','Nhập mô tả ở bước 1 để tự nhận diện.'); set('h_loai',''); set('h_ten',''); set('h_nhom',''); return; }
+  if(r.sys && V('area')===DEFAULT_AREA && !manual.sys){
+    const alt = r.sysAlt.length? ' · cũng có thể: '+r.sysAlt.join('; ') : '';
+    set('h_sys','Nhận diện từ “<b>'+r.sysWhy+'</b>”'+alt);
+  } else if(!V('sys')){
+    set('h_sys','Chưa nhận ra hệ thống – hãy chọn thủ công.', true);
+  }
+  set('h_loai', r.loaiWhy ? 'Nhận diện từ “<b>'+r.loaiWhy+'</b>” – đổi nếu thuộc nhóm khác' : 'Không thấy từ khoá điện/kiểm nhiệt/PLC/IT nên để Cơ nhiệt');
+  if(!r.tinhtrang) set('h_tinhtrang','Chưa nhận ra tình trạng – gõ thêm hiện tượng (vd: rung cao, nhảy CB).', true);
+  if(!r.thaotac) set('h_thaotac','Mặc định cho sự cố. Chưa rõ nguyên nhân thì dùng “Kiểm tra đánh giá”.');
+  if(/\bBC\d{2}/.test($('ten').value)===false && V('sys')==='HT băng tải') set('h_ten','Chưa có số băng tải – bấm chọn BC… bên trên.', true);
+}
+
+function renderOutputs(){
+  CUSTOM_IDS.forEach(syncCustom);
+  const v = {
+    tomay:V('tomay'), area:V('area'), sys:V('sys'), loai:V('loai'),
+    thaotac:$('thaotac').value.trim(), tinhtrang:$('tinhtrang').value.trim(), ten:$('ten').value.trim(),
+    kks:$('kks').value.trim(), mucdo:V('mucdo')
+  };
+  const g = v.sys ? lookupNhom(v.area, v.sys, v.loai) : {g:'',exact:false};
+  $('nhom').value = g.g || (v.sys?'(không có trong bảng)':'');
+  const hn=$('h_nhom'); hn.className='hint';
+  if(v.sys && !g.g){ hn.className='hint warn'; hn.textContent='Bảng Sheet2 chưa có dòng '+v.area+' / '+v.loai; }
+  else if(g.g && !g.exact){ hn.className='hint warn'; hn.textContent='Bảng gốc chưa có dòng này – lấy theo nhóm IT của khu vực CNTT'; }
+  else hn.textContent='';
+  const nd = $('r_noidung'), dd=$('r_diadiem');
+  const ndText = buildNoiDung(v), ddText = buildDiaDiem(v);
+  nd.textContent = ndText || 'Chưa đủ thông tin'; nd.className='val'+(ndText?'':' empty');
+  dd.textContent = ddText || 'Cần chọn Tổ máy, Khu vực và Hệ thống'; dd.className='val'+(ddText?'':' empty');
+  const miss=[];
+  if(!v.sys) miss.push('Hệ thống'); if(!v.tomay) miss.push('Tổ máy'); if(!v.ten) miss.push('Tên thiết bị'); if(!v.tinhtrang) miss.push('Tình trạng');
+  const al=$('alert');
+  if(miss.length && $('q').value.trim()){ al.style.display='block'; al.textContent='Còn thiếu: '+miss.join(', ')+'.'; } else al.style.display='none';
+}
+
+function copyText(text, btn){
+  const done=()=>{ const o=btn.textContent; btn.textContent='Đã sao chép ✓'; btn.classList.add('done'); setTimeout(()=>{btn.textContent=o;btn.classList.remove('done');},1200); };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(done,()=>fallback()); } else fallback();
+  function fallback(){ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');done();}catch(e){} document.body.removeChild(ta); }
+}
+
+init();
+</script>
+</body>
+</html>

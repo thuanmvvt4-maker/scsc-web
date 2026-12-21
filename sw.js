@@ -1,5 +1,5 @@
-const CACHE = 'scsc-v6';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'scsc-v7';
+const ASSETS = ['/', '/index.html', '/soan-pmis.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
