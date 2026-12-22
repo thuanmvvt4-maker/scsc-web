@@ -125,7 +125,8 @@ mark{background:#fef08a;padding:1px 2px;border-radius:2px}
 <script>
 // ── Button config ─────────────────────────────────────────────
 const BTNS = {
-  1:  {type:'search', cfgKey:'tk', cls:'t1', sCol:2,  rCols:[1,2,9]},
+  // Tồn kho: tìm theo mã hoặc tên vật tư; hiện mã, tên, tồn cuối
+  1:  {type:'search', cfgKey:'tk', cls:'t1', sCols:[1,2], rCols:[1,2,9], skipHdr:[1,'Mã vật tư'], labels:['Mã vật tư','Tên vật tư','Tồn cuối']},
   // Tra cứu Pmis: file BC_KhiemKhuyet xuất từ PMIS; tìm trong B..J, hiện B,C,D,G,J
   2:  {type:'search', cfgKey:'b1', cls:'t3', tq:{cols:'BCDEFGHIJ', select:'B,C,D,G,J'}, rCols:[0,1,2,3,4], skipHdr:[0,'Mã'], wrapLines:true, labels:['Mã','Mô tả','Thời điểm xảy ra','Đơn vị xử lý','Thông tin chỉ đạo, trao đổi']},
   3:  {type:'link',   cfgKey:'b2', cls:'t2'},
@@ -147,7 +148,7 @@ const ORDER = [1,2,12,3,4,5,6,7,8,9,10,11]; // thứ tự nút trên menu
 const ICONS = {t1:'🔎', t2:'📋', t3:'🔍', t4:'📖', t5:'📊', ts:'🔗'};
 
 const DEF = {
-  tk: {name:'Tra Tồn Kho',           url:'https://docs.google.com/spreadsheets/d/1aT0ovPz7SCYCcl0LPfS7bTXUuX806FQZ/edit', sh:'tồn kho'},
+  tk: {name:'Tra Tồn Kho',           url:'https://docs.google.com/spreadsheets/d/1cT4NHh-1Wnpfhq9cdc5ggffrSK0V7RUe/edit?usp=sharing&rtpof=true&sd=true'},
   b1: {name:'Scan BBKT 1',           url:''}, b2:{name:'Scan BBKT 2',url:''}, b3:{name:'Scan BBKT 3',url:''},
   sp: {name:'Soạn Pmis',             url:'/soan-pmis.html'},
   p1: {name:'P.KT AT 1',             url:'https://docs.google.com/spreadsheets/d/1Uzw-8Czr-3rxKUpJUcEt0rUyUk-SrdV-/edit'},
