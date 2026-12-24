@@ -125,9 +125,9 @@ mark{background:#fef08a;padding:1px 2px;border-radius:2px}
 <script>
 // ── Button config ─────────────────────────────────────────────
 const BTNS = {
-  // Tồn kho: tìm theo mã hoặc tên vật tư (đủ các từ, không cần liền nhau); hiện mã, tên, tồn cuối
+  // Tồn kho: tìm theo mã hoặc tên vật tư (đủ các từ, không cần liền nhau); hiện mã, tên, ĐVT, kho, tồn cuối
   //   url = bảng các kho; url2 = file kho mới hơn: kho nào (cột E) có trong url2 thì lấy theo url2
-  1:  {type:'search', cfgKey:'tk', cls:'t1', sCols:[1,2], words:true, khoCol:4, rCols:[1,2,9], skipHdr:[1,'Mã vật tư'], labels:['Mã vật tư','Tên vật tư','Tồn cuối']},
+  1:  {type:'search', cfgKey:'tk', cls:'t1', sCols:[1,2], words:true, khoCol:4, rCols:[1,2,3,4,9], skipHdr:[1,'Mã vật tư'], labels:['Mã vật tư','Tên vật tư','ĐVT','Kho','Tồn cuối']},
   // Tra cứu Pmis: file BC_KhiemKhuyet xuất từ PMIS; tìm trong B..J, hiện B,C,D,G,J
   2:  {type:'search', cfgKey:'b1', cls:'t3', tq:{cols:'BCDEFGHIJ', select:'B,C,D,G,J'}, rCols:[0,1,2,3,4], skipHdr:[0,'Mã'], wrapLines:true, labels:['Mã','Mô tả','Thời điểm xảy ra','Đơn vị xử lý','Thông tin chỉ đạo, trao đổi']},
   3:  {type:'link',   cfgKey:'b2', cls:'t2'},
