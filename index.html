@@ -126,8 +126,9 @@ mark{background:#fef08a;padding:1px 2px;border-radius:2px}
 // ── Button config ─────────────────────────────────────────────
 const BTNS = {
   // Tồn kho: tìm theo mã hoặc tên vật tư (đủ các từ, không cần liền nhau); hiện mã, tên, ĐVT, kho, tồn cuối
+  //   Nguồn chính: api/tonkho.js đọc thẳng file Excel trên OneDrive. Khi OneDrive lỗi thì dùng tạm Google Sheets:
   //   url = bảng các kho; url2 = file kho mới hơn: kho nào (cột E) có trong url2 thì lấy theo url2
-  1:  {type:'search', cfgKey:'tk', cls:'t1', sCols:[1,2], words:true, khoCol:4, rCols:[1,2,3,4,9], skipHdr:[1,'Mã vật tư'], labels:['Mã vật tư','Tên vật tư','ĐVT','Kho','Tồn cuối']},
+  1:  {type:'search', cfgKey:'tk', cls:'t1', api:'/api/tonkho', sCols:[1,2], words:true, khoCol:4, rCols:[1,2,3,4,9], skipHdr:[1,'Mã vật tư'], labels:['Mã vật tư','Tên vật tư','ĐVT','Kho','Tồn cuối']},
   // Tra cứu Pmis: file BC_KhiemKhuyet xuất từ PMIS; tìm trong B..J, hiện B,C,D,G,J
   2:  {type:'search', cfgKey:'b1', cls:'t3', tq:{cols:'BCDEFGHIJ', select:'B,C,D,G,J'}, rCols:[0,1,2,3,4], skipHdr:[0,'Mã'], wrapLines:true, labels:['Mã','Mô tả','Thời điểm xảy ra','Đơn vị xử lý','Thông tin chỉ đạo, trao đổi']},
   3:  {type:'link',   cfgKey:'b2', cls:'t2'},
@@ -353,6 +354,18 @@ async function doSearch(){
   }
   const cKey=b.cfgKey+'|'+shRef+'|'+tq;
   let data=cache[cKey];
+  if(!data&&b.api){
+    const btn=curBtn;
+    setContent('<div class="loading"><div class="spinner"></div><p>Đang tải số liệu mới nhất từ file Excel...</p></div>');
+    try{
+      const r=await fetch(b.api,{signal:AbortSignal.timeout(60000)});
+      const j=await r.json();
+      if(!r.ok) throw new Error(j.error);
+      const d=new Date(j.modified);
+      data=cache[cKey]={headers:[],rows:j.rows,note:isNaN(d)?'':'File tồn kho cập nhật lúc '+d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})};
+    }catch(err){console.warn('Tồn kho OneDrive:',err);}
+    if(curBtn!==btn) return; // người dùng đã chuyển sang nút khác
+  }
   if(!data){
     setContent('<div class="loading"><div class="spinner"></div><p>Đang tải dữ liệu từ Google Sheets...</p></div>');
     try{
@@ -364,7 +377,8 @@ async function doSearch(){
         const has=new Set(rows2.map(kho));
         data={headers:d1.headers,rows:[...d1.rows.filter(r=>!has.has(kho(r))),...rows2]};
       }
-      cache[cKey]=data;
+      if(b.api) data.note='⚠ Không đọc được file OneDrive, đang dùng số liệu cũ trên Google Sheets';
+      else cache[cKey]=data;
     }
     catch(err){setContent(`<div class="err-box">❌ ${err.message}</div>`);return;}
   }
@@ -388,7 +402,7 @@ async function doSearch(){
     results=results.map(r=>[gap(r),r]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
   }
   const headers=b.labels||b.rCols.map(i=>data.headers[i]||colLetter(i));
-  renderResults(results,b.rCols,headers,term);
+  renderResults(results,b.rCols,headers,term,data.note);
 }
 
 async function searchDoc(b,e,term){
@@ -409,13 +423,13 @@ async function searchDoc(b,e,term){
 
 let _lastExport=null; // lưu dữ liệu để xuất Excel
 
-function renderResults(rows,rCols,headers,term){
+function renderResults(rows,rCols,headers,term,note){
   if(!rows.length){
     _lastExport=null;
     setContent(`<div class="empty-state"><div class="ico">📭</div><h3>Không tìm thấy kết quả</h3><p>Không có dữ liệu khớp với "<b>${esc(term)}</b>"</p></div>`);return;
   }
   _lastExport={rows,rCols,headers,term};
-  let h=`<div class="res-hdr"><div class="res-count">Tìm thấy <strong>${rows.length}</strong> kết quả cho "<strong>${esc(term)}</strong>"</div></div>
+  let h=`<div class="res-hdr"><div class="res-count">Tìm thấy <strong>${rows.length}</strong> kết quả cho "<strong>${esc(term)}</strong>"${note?' · '+esc(note):''}</div></div>
 <div class="tbl-wrap"><table class="${BTNS[curBtn].wrapLines?'wrap-lines':''}${BTNS[curBtn].doc?' doc-tbl':''}"><thead><tr>${headers.map(x=>`<th>${esc(x||'—')}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(row=>{
     h+='<tr>';
