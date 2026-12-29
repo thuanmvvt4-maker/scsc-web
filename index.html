@@ -61,7 +61,8 @@ td{padding:11px 14px;vertical-align:top;max-width:320px;word-break:break-word}
 td:first-child{font-weight:600;color:#1e3a8a}
 
 .embed{display:none}
-.embed iframe{display:block;width:100%;height:85vh;border:0}
+.embed iframe{display:block;width:100%;height:85vh;min-height:60vh;border:0}
+.embed iframe.full{position:fixed;inset:0;width:100vw;height:100vh!important;height:100dvh!important;z-index:9000}
 
 .link-panel{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:28px;text-align:center}
 .link-panel h3{font-size:17px;color:#1e3a8a;margin-bottom:18px}
@@ -144,14 +145,17 @@ const BTNS = {
   10: {type:'search', cfgKey:'s3', cls:'t5', doc:true, rCols:[0,1], wrapLines:true, labels:['Mục','Nội dung']},
   11: {type:'link',   cfgKey:'s4', cls:'ts'},
   // Soạn Pmis: công cụ soạn tồn tại theo quy cách (soan-pmis.html), hiện ngay trong trang
-  12: {type:'embed',  cfgKey:'sp', cls:'t3', icon:'✍️'}
+  12: {type:'embed',  cfgKey:'sp', cls:'t3', icon:'✍️'},
+  // Tài liệu kỹ thuật: bản vẽ, PLC… trên Drive riêng tư, đọc trong trang (tai-lieu.html + Apps Script, có mật khẩu)
+  13: {type:'embed',  cfgKey:'tl', cls:'t5', icon:'📚'}
 };
-const ORDER = [1,2,12,3,4,5,6,7,8,9,10,11]; // thứ tự nút trên menu
+const ORDER = [1,2,12,13,3,4,5,6,7,8,9,10,11]; // thứ tự nút trên menu
 const ICONS = {t1:'🔎', t2:'📋', t3:'🔍', t4:'📖', t5:'📊', ts:'🔗'};
 
 const DEF = {
   tk: {name:'Tra Tồn Kho',           url:'https://docs.google.com/spreadsheets/d/1sJLLA-aGJGftr3l_1xh1Awi4dDQDzt04/edit?usp=sharing&rtpof=true&sd=true', sh:'tồn kho', url2:'https://docs.google.com/spreadsheets/d/1cT4NHh-1Wnpfhq9cdc5ggffrSK0V7RUe/edit?usp=sharing&rtpof=true&sd=true'},
   b1: {name:'Scan BBKT 1',           url:''}, b2:{name:'Scan BBKT 2',url:''}, b3:{name:'Scan BBKT 3',url:''},
+  tl: {name:'Tài liệu kỹ thuật',     url:'/tai-lieu.html'},
   sp: {name:'Soạn Pmis',             url:'/soan-pmis.html'},
   p1: {name:'P.KT AT 1',             url:'https://docs.google.com/spreadsheets/d/1Uzw-8Czr-3rxKUpJUcEt0rUyUk-SrdV-/edit'},
   p2: {name:'P.KTAT 2',              url:'https://docs.google.com/spreadsheets/d/1QEf2cStjaD9R1tIx1tXO23HbL90Yzym_/edit'},
@@ -244,13 +248,25 @@ function showEmbed(e){
   document.querySelector('.brand').style.display=e?'none':'';
   box.style.display=e?'block':'none';
   if(!e) return;
-  let f=box.querySelector('iframe');
-  if(!f){f=document.createElement('iframe');f.title=e.name;f.allow='clipboard-write';f.src=e.url;
+  box.querySelectorAll('iframe').forEach(x=>x.style.display=x.dataset.u===e.url?'':'none');
+  let f=[...box.querySelectorAll('iframe')].find(x=>x.dataset.u===e.url);
+  if(!f){f=document.createElement('iframe');f.title=e.name;f.allow='clipboard-write';f.dataset.u=e.url;f.src=e.url;
     // Khung cao bằng nội dung để chỉ có một thanh cuộn
     f.onload=()=>{const d=f.contentDocument;if(d)new ResizeObserver(()=>{const h=d.body.scrollHeight;if(h)f.style.height=h+'px';}).observe(d.body);};
     box.appendChild(f);
   }
 }
+
+// Trang nhúng xin mở toàn màn hình khi đọc tài liệu
+let _embedY=0;
+addEventListener('message',ev=>{
+  if(ev.origin!==location.origin||ev.data?.tl!=='full') return;
+  const f=[...document.querySelectorAll('#embed iframe')].find(x=>x.contentWindow===ev.source);
+  if(!f||f.classList.contains('full')===!!ev.data.on) return;
+  if(ev.data.on) _embedY=scrollY;
+  f.classList.toggle('full',ev.data.on);document.documentElement.style.overflow=ev.data.on?'hidden':'';
+  if(!ev.data.on) scrollTo(0,_embedY);
+});
 
 // ── Google Sheets JSONP loader ────────────────────────────────
 let cache={};

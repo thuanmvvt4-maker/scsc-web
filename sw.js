@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const old = (await caches.keys()).filter(k => k !== CACHE);
+    const old = (await caches.keys()).filter(k => k.startsWith('scsc-v') && k !== CACHE);
     await Promise.all(old.map(k => caches.delete(k)));
     await self.clients.claim();
     // Vừa thay bản cũ → tự tải lại các trang đang mở để không còn chạy code cũ.
