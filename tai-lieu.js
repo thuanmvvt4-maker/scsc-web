@@ -312,7 +312,7 @@ async function showXls(bytes, me) {
 // PDF
 let pdfjs;
 async function showPdf(bytes, page, me) {
-  if (!pdfjs) { pdfjs = await import('/vendor/pdfjs/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs'; }
+  if (!pdfjs) { pdfjs = await import('/vendor/pdfjs/pdf.min.js'); pdfjs.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.js'; }
   const V = '/vendor/pdfjs/';
   const d = await pdfjs.getDocument({ data: bytes.slice(), cMapUrl: V + 'cmaps/', cMapPacked: true, standardFontDataUrl: V + 'standard_fonts/', wasmUrl: V + 'wasm/', isEvalSupported: false }).promise;
   if (me !== job) return d.loadingTask.destroy();
