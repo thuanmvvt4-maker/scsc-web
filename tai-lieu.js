@@ -66,9 +66,13 @@ function script(src) {
 
 async function start(fresh) {
   $('home').hidden = false;
-  $('res').innerHTML = '<div class="none"><div class="spin"></div>Đang tải danh mục tài liệu…</div>';
+  $('res').innerHTML = '<div class="none"><div class="spin"></div>Đang tải danh mục tài liệu. Lần đầu có thể mất nửa phút.</div>';
   try {
-    const d = await call({ op: 'list', fresh });
+    // Danh mục giữ trên máy: hiện ngay bản đã lưu, lấy bản mới ở nền cho lần mở sau
+    const getList = async () => { const d = await call({ op: 'list', fresh }); try { await (await caches.open(STORE)).put('/_tl/list', new Response(JSON.stringify(d))); } catch {} return d; };
+    let d = null;
+    if (!fresh) try { d = await (await (await caches.open(STORE)).match('/_tl/list'))?.json(); } catch {}
+    if (d) getList().catch(() => {}); else d = await getList();
     byId = {}; byPath = {};
     files = d.files.map(([id, name, dir, size, time, gtype]) => {
       const path = (d.dirs[dir] ? d.dirs[dir] + '/' : '').normalize('NFC') + name.normalize('NFC');
