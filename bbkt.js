@@ -73,12 +73,14 @@ function take(d) {
 async function start(fresh) {
   const store = await caches.open(STORE).catch(() => null);
   const load = async () => { const d = await api(fresh ? '?moi=' + Date.now() : ''); try { await store?.put('/_list', new Response(JSON.stringify(d))); } catch {} return d; };
+  const right = d => d && (d.kho || 'dien') === (CO ? 'co' : 'dien') ? d : null; // tránh hiện nhầm kho
   let old = null;
-  if (!fresh) try { old = await (await store.match('/_list'))?.json(); } catch {}
+  if (!fresh) try { old = right(await (await store.match('/_list'))?.json()); } catch {}
   if (old) { take(old); draw(); route(); } // hiện ngay bản đã lưu, lấy bản mới ở nền
   else $('res').innerHTML = '<div class="none"><div class="spin"></div>Đang đọc danh sách biên bản. Lần đầu có thể mất nửa phút.</div>';
   try {
-    const d = await load(); if (d.time === loadedAt) return;
+    const d = right(await load()); if (!d) throw new Error('Máy chủ đang cập nhật. Đợi một phút rồi thử lại.');
+    if (d.time === loadedAt) return;
     if (!$('view').hidden) return; // đang đọc dở thì để lần mở sau
     take(d); draw(); if (!old) route();
   } catch (err) {

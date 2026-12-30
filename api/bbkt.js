@@ -177,7 +177,7 @@ async function build(kho) {
   }
   const list = [...docs.values()];
   list.forEach(x => { x.f.sort((a, b) => a[1].localeCompare(b[1], 'vi', { numeric: true })); for (const k in x) if (x[k] === '' || x[k] === 0) delete x[k]; });
-  return { time: new Date().toISOString(), warn, dirs, docs: list };
+  return { kho: kho === 'co' ? 'co' : 'dien', time: new Date().toISOString(), warn, dirs, docs: list };
 }
 
 module.exports = async (req, res) => {
