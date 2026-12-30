@@ -22,6 +22,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#eef2f7;color:#1e293b;mi
 .nb{padding:9px 15px 10px;border:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;font-weight:600;transition:all .18s;display:flex;align-items:center;gap:5px;opacity:.85;max-width:175px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nb:hover{opacity:1;filter:brightness(1.08)}
 .nb.active{opacity:1;box-shadow:inset 0 -3px 0 #fff;background:rgba(255,255,255,.18)!important;color:#fff!important}
+.cnt{background:#dc2626;color:#fff;border-radius:99px;font-size:12px;line-height:18px;min-width:18px;padding:0 5px;text-align:center}
 .nb.t1{background:#fbbf24;color:#78350f}
 .nb.t2{background:#34d399;color:#064e3b}
 .nb.t3{background:#c084fc;color:#3b0764}
@@ -135,9 +136,11 @@ const BTNS = {
   3:  {type:'link',   cfgKey:'b2', cls:'t2'},
   4:  {type:'embed',  cfgKey:'b3', cls:'t2'},
   5:  {type:'embed',  cfgKey:'p1', cls:'t2'},
-  // Theo dõi SC 2026: tìm mọi cột; hiện B,C,E,J,K,L; bỏ dòng tiêu đề; gộp dòng trùng
+  // To do: ghi việc cần làm, đồng bộ các máy (todo.html + Apps Script của Tài liệu kỹ thuật)
+  6:  {type:'embed',  cfgKey:'p2', cls:'t3', icon:'✅'},
+  // Theo dõi SC 2026: không còn nút riêng, mở từ cuối trang To do. Tìm mọi cột; bỏ dòng tiêu đề; gộp dòng trùng
   //   (sheet rất lớn → lọc phía Google bằng truy vấn gviz; hiện đủ 12 cột A..M như file)
-  6:  {type:'search', cfgKey:'p2', cls:'t3', searchAll:true, tq:{cols:'BCDEFGHIJKLM', select:'A,B,C,E,F,G,H,I,J,K,L,M'}, rCols:[0,1,2,3,4,5,6,7,8,9,10,11], dedupe:true, skipHdr:[1,'Mã CV'], wrapLines:true, labels:['STT','Mã CV','Công việc','Trạng thái','Kiểu công việc','Mã thiết bị','Kế hoạch thực hiện','Thực tế thực hiện','Nguyên nhân','Biện pháp xử lý','Người thực hiện','Đơn vị thực hiện']},
+  14: {type:'search', cfgKey:'sc', cls:'t3', searchAll:true, tq:{cols:'BCDEFGHIJKLM', select:'A,B,C,E,F,G,H,I,J,K,L,M'}, rCols:[0,1,2,3,4,5,6,7,8,9,10,11], dedupe:true, skipHdr:[1,'Mã CV'], wrapLines:true, labels:['STT','Mã CV','Công việc','Trạng thái','Kiểu công việc','Mã thiết bị','Kế hoạch thực hiện','Thực tế thực hiện','Nguyên nhân','Biện pháp xử lý','Người thực hiện','Đơn vị thực hiện']},
   7:  {type:'link',   cfgKey:'p4', cls:'t3'},
   8:  {type:'search', cfgKey:'s1', cls:'t4', sCols:[1,2], rCols:[1,2,5,6,7]},
   9:  {type:'search', cfgKey:'s2', cls:'t4', sCols:[1,2], rCols:[1,2,5,6,7]},
@@ -158,7 +161,8 @@ const DEF = {
   tl: {name:'Tài liệu kỹ thuật',     url:'/tai-lieu.html'},
   sp: {name:'Soạn Pmis',             url:'/soan-pmis.html'},
   p1: {name:'Scan BBKT điện',        url:'/bbkt.html'},
-  p2: {name:'P.KTAT 2',              url:'https://docs.google.com/spreadsheets/d/1QEf2cStjaD9R1tIx1tXO23HbL90Yzym_/edit'},
+  p2: {name:'To do',                 url:'/todo.html'},
+  sc: {name:'Theo dõi SC 2026',      url:''},
   p4: {name:'P.KTAT 4',              url:''},
   s1: {name:'Lịch sử thiết bị cơ',  url:''},
   s2: {name:'Lịch sử thiết bị điện',url:''},
@@ -191,7 +195,18 @@ function buildNav(){
     btn.onclick=()=>activate(parseInt(n));
     nav.appendChild(btn);
   });
+  badge();
 }
+
+// Số việc còn lại trên nút To do; trang To do lưu xong là số tự đổi
+function badge(){
+  let n=0;
+  try{n=Object.values(JSON.parse(localStorage.getItem('td_items'))||{}).filter(o=>!o.x&&!o.f).length}catch{}
+  const b=document.getElementById('nb6');if(!b)return;
+  b.querySelector('.cnt')?.remove();
+  if(n){const s=document.createElement('span');s.className='cnt';s.textContent=n;b.appendChild(s);}
+}
+addEventListener('storage',e=>{if(e.key==='td_items')badge()});
 
 function activate(n){
   document.getElementById('nb'+curBtn)?.classList.remove('active');
@@ -260,6 +275,7 @@ function showEmbed(e){
 // Trang nhúng xin mở toàn màn hình khi đọc tài liệu
 let _embedY=0;
 addEventListener('message',ev=>{
+  if(ev.origin===location.origin&&ev.data?.tl==='sc'){activate(14);scrollTo(0,0);return;}
   if(ev.origin!==location.origin||ev.data?.tl!=='full') return;
   const f=[...document.querySelectorAll('#embed iframe')].find(x=>x.contentWindow===ev.source);
   if(!f||f.classList.contains('full')===!!ev.data.on) return;
