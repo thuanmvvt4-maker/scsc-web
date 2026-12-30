@@ -134,7 +134,7 @@ const BTNS = {
   2:  {type:'search', cfgKey:'b1', cls:'t3', tq:{cols:'BCDEFGHIJ', select:'B,C,D,G,J'}, rCols:[0,1,2,3,4], skipHdr:[0,'Mã'], wrapLines:true, labels:['Mã','Mô tả','Thời điểm xảy ra','Đơn vị xử lý','Thông tin chỉ đạo, trao đổi']},
   3:  {type:'link',   cfgKey:'b2', cls:'t2'},
   4:  {type:'link',   cfgKey:'b3', cls:'t2'},
-  5:  {type:'link',   cfgKey:'p1', cls:'t2'},
+  5:  {type:'embed',  cfgKey:'p1', cls:'t2'},
   // Theo dõi SC 2026: tìm mọi cột; hiện B,C,E,J,K,L; bỏ dòng tiêu đề; gộp dòng trùng
   //   (sheet rất lớn → lọc phía Google bằng truy vấn gviz; hiện đủ 12 cột A..M như file)
   6:  {type:'search', cfgKey:'p2', cls:'t3', searchAll:true, tq:{cols:'BCDEFGHIJKLM', select:'A,B,C,E,F,G,H,I,J,K,L,M'}, rCols:[0,1,2,3,4,5,6,7,8,9,10,11], dedupe:true, skipHdr:[1,'Mã CV'], wrapLines:true, labels:['STT','Mã CV','Công việc','Trạng thái','Kiểu công việc','Mã thiết bị','Kế hoạch thực hiện','Thực tế thực hiện','Nguyên nhân','Biện pháp xử lý','Người thực hiện','Đơn vị thực hiện']},
@@ -157,7 +157,7 @@ const DEF = {
   b1: {name:'Scan BBKT 1',           url:''}, b2:{name:'Scan BBKT 2',url:''}, b3:{name:'Scan BBKT 3',url:''},
   tl: {name:'Tài liệu kỹ thuật',     url:'/tai-lieu.html'},
   sp: {name:'Soạn Pmis',             url:'/soan-pmis.html'},
-  p1: {name:'P.KT AT 1',             url:'https://docs.google.com/spreadsheets/d/1Uzw-8Czr-3rxKUpJUcEt0rUyUk-SrdV-/edit'},
+  p1: {name:'Scan BBKT điện',        url:'/bbkt.html'},
   p2: {name:'P.KTAT 2',              url:'https://docs.google.com/spreadsheets/d/1QEf2cStjaD9R1tIx1tXO23HbL90Yzym_/edit'},
   p4: {name:'P.KTAT 4',              url:''},
   s1: {name:'Lịch sử thiết bị cơ',  url:''},

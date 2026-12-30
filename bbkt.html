@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Scan BBKT điện</title>
+<link rel="stylesheet" href="/trinh-doc.css">
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 6px}
+.filters .chips{margin:0}
+.sel{appearance:none;font:inherit;font-weight:600;color:#475569;padding:7px 34px 7px 15px;border-radius:99px;border:1px solid var(--line);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;cursor:pointer}
+.sel.on{border-color:var(--br);color:var(--br);background-color:var(--soft)}
+.sum{color:var(--mut);font-size:13px;margin:12px 2px 0;min-height:20px}
+.sum button{color:var(--br2);font-weight:600}
+.bb{display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center;width:100%;text-align:left;padding:13px 16px;border-top:1px solid #f1f5f9}
+.bb:first-child{border-top:0}
+button.bb:hover{background:#f6f9ff}
+.no{text-align:center;border-radius:9px;background:var(--soft);color:var(--br);padding:7px 4px;line-height:1.2;font-variant-numeric:tabular-nums}
+.no b{display:block;font-size:17px;font-weight:700}.no span{font-size:11.5px;color:#5b6f9c}
+.no.f b{font-size:12.5px;padding:7px 0}
+.bb h3{font-size:14.5px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.bb h3.nt{color:#475569;font-weight:500}
+.meta{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12.5px;color:var(--mut);margin-top:4px}
+.meta b{font-weight:600;color:#475569}
+.st{font-size:12px;font-weight:600;padding:4px 11px;border-radius:99px;white-space:nowrap;background:#e7f6ec;color:#17693a}
+.st.w{background:#fff1dc;color:#8a4b08}.st.x{background:#eceff3;color:#56637a}
+.off{opacity:.75}
+@media(max-width:760px){
+  .bb{grid-template-columns:62px 1fr;gap:12px;padding:12px}.bb .st{grid-column:2;justify-self:start}
+  .filters .chips{gap:6px}.chip{padding:6px 12px}
+}
+</style>
+</head>
+<body>
+<div id="home" class="wrap">
+  <div class="find"><input id="q" type="search" placeholder="Tìm thiết bị, nội dung, số biên bản (vd 480/2026), mã PMIS…" autocomplete="off" aria-label="Tìm biên bản kiểm tra"></div>
+  <div class="filters">
+    <div class="chips" id="chips"></div>
+    <select class="sel" id="yr" aria-label="Năm"></select>
+    <select class="sel" id="st" aria-label="Tình trạng ký"><option value="">Mọi tình trạng</option><option value="s">Đã ký</option><option value="w">Chưa ký xong</option><option value="x">Đã hủy</option><option value="n">Chưa có bản scan</option></select>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div id="res"></div>
+  <div class="foot"><span id="stat"></span><button id="fresh">Cập nhật danh sách</button></div>
+</div>
+<script src="/trinh-doc.js"></script>
+<script src="/bbkt.js"></script>
+</body>
+</html>
