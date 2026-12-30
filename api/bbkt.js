@@ -1,6 +1,11 @@
-// Đọc thư mục "BBKT scan (PXSCĐ)" chia sẻ trên OneDrive (link ai cũng xem được) để web hiện ngay trong trang.
+// Đọc các thư mục biên bản kiểm tra chia sẻ trên OneDrive/SharePoint (link ai cũng xem được) để web hiện ngay trong trang.
+// ── BBKT điện: OneDrive của PXSCĐ
 //   GET /api/bbkt        → danh sách biên bản, ghép nội dung từ sổ "QUẢN LÝ DANH MỤC BBKT NĂM …xlsx"
 //   GET /api/bbkt?id=…   → link tải tạm thời của một file (trình duyệt tải thẳng từ OneDrive)
+// ── BBKT cơ: SharePoint EVNGENCO3
+//   GET /api/bbkt?kho=co             → danh sách biên bản, nội dung lấy từ tên file
+//   GET /api/bbkt?kho=co&id=…&p=0…   → nội dung file, mỗi phần PART byte (SharePoint không cho web khác tải thẳng,
+//                                      Vercel giới hạn mỗi lần trả 4,5 MB); header X-Size là dung lượng cả file
 const LINK = 'https://1drv.ms/f/c/6091196ad18ed3e0/IgDg047RahmRIIBgw5QBAAAAATpSDOf__PMjhCjprEiEf4E?e=xFdL75';
 const DRIVE = '6091196AD18ED3E0', API = 'https://my.microsoftpersonalcontent.com/_api/v2.0/';
 const APP = '5cbed6ac-a083-4e14-b191-b4ba07653de2'; // mã ứng dụng khách vãng lai của chính trang OneDrive
@@ -26,6 +31,49 @@ async function get(url) {
   }
 }
 const item = id => API + 'drives/' + DRIVE + '/items/' + DRIVE + '!' + id;
+
+// ── SharePoint (BBKT cơ) ────────────────────────────────────
+const CO = 'https://evngenco3pm-my.sharepoint.com/:f:/g/personal/ypn_eps_genco3_vn/IgC9US-QHwKVS5r1pejXjHVyAf6UlXvGGj_hDrG_NHnRtG8?e=tvCvsL';
+const SITE = 'https://evngenco3pm-my.sharepoint.com/personal/ypn_eps_genco3_vn', PART = 4000000;
+let guest = null; // cookie khách của link chia sẻ
+async function openCo() {
+  if (guest && guest.exp > Date.now()) return guest;
+  const r = await fetch(CO, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(15000) });
+  const cookie = r.headers.getSetCookie().map(c => c.split(';')[0]).find(c => c.startsWith('FedAuth=')), to = r.headers.get('location');
+  const root = to && new URL(to, CO).searchParams.get('id');
+  if (!cookie || !root) throw new Error('Link SharePoint không còn mở được, có thể đã tắt chia sẻ');
+  return guest = { cookie, root, exp: Date.now() + 18e5 };
+}
+async function sp(path, headers = {}) {
+  for (let k = 0; ; k++) {
+    try {
+      const r = await fetch(SITE + path, { redirect: 'manual', headers: { cookie: (await openCo()).cookie, ...headers }, signal: AbortSignal.timeout(25000) });
+      if (r.ok) return r;
+      if (r.status !== 404) guest = null;
+      throw Object.assign(new Error('SharePoint báo lỗi ' + r.status), { status: r.status });
+    } catch (e) { if (k >= 2 || e.status === 404) throw e; await new Promise(ok => setTimeout(ok, 400 * (k + 1))); }
+  }
+}
+async function walkCo() {
+  const files = [], { root } = await openCo(); let level = [root];
+  while (level.length) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 6) await Promise.all(level.slice(i, i + 6).map(async p => {
+      const q = "/_api/web/GetFolderByServerRelativePath(decodedurl='" + encodeURIComponent(p.replace(/'/g, "''")) + "')?$select=Name&$expand=Folders,Files&$select=Folders/ServerRelativeUrl,Files/Name,Files/UniqueId,Files/Length";
+      const x = await (await sp(q, { accept: 'application/json;odata=nometadata' })).json();
+      x.Folders.forEach(y => next.push(y.ServerRelativeUrl));
+      x.Files.forEach(y => files.push({ id: y.UniqueId, name: y.Name.normalize('NFC'), dir: p.slice(root.length + 1).normalize('NFC'), size: +y.Length }));
+    }));
+    level = next;
+  }
+  return files;
+}
+async function part(id, p) {
+  const r = await sp('/_layouts/15/download.aspx?UniqueId=' + id, { range: 'bytes=' + p * PART + '-' + ((p + 1) * PART - 1) });
+  const size = +(r.headers.get('content-range') || '').split('/')[1];
+  if (r.status !== 206 || !size) throw new Error('SharePoint không trả về file');
+  return { size, body: Buffer.from(await r.arrayBuffer()) };
+}
 
 async function walk() {
   const files = [], root = (await open()).root, queue = [[root.split('!')[1], '']];
@@ -57,13 +105,13 @@ async function walk() {
 const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
 const DEPT = { pxvh: 'VH', pxnl: 'NL', pxh: 'H' };
 function parseName(f) {
-  const P = f.dir.split('/'), folderYear = +P[0] || 0;
+  const P = f.dir.split('/'), folderYear = +(P[0].match(/\d{4}/) || 0);
   const o = { d: DEPT[fold(P[1] || '')] || DEPT[fold(P[2] || '')] || '', y: folderYear, m: +(f.dir.match(/th[aá]ng\s*(\d{1,2})/i)?.[1] || 0), n: '', t: '' };
-  let s = f.name.replace(/\.[a-z]{3,4}$/i, '').trim();
-  const m = s.match(/^[\s(]*(?:bbkt\s*)?(\d{1,4})\s*(-\s*SCL(?:\s*S\d)?)?\s*[-._]+\s*(\d{4}|20\d|\d{1,2})(?:\s*[-._]\s*(\d{4}|\d{2}))?(?!\d)\)?/i);
+  let s = f.name.replace(/(\.(pdf|docx?|xlsx?|rar))+$/i, '').replace(/^(\d+)\.?\(\d+\)/, '$1').replace(/^(\d+(?:-\s*SCL(?:\s*S\d)?)?)[.\-]\s*(?=(?:PXH|VH|NL)[-. ]VT4)/i, '$1.' + folderYear + '.').trim();
+  const m = s.match(/^[\s(]*(?:bbkt\s*)?(\d{1,4})\s*(-\s*SCL(?:\s*S\d)?)?\s*[-._]+\s*(20\d{3}|\d{4}|20\d|\d{1,2})(?:\s*[-._]\s*(\d{4}|\d{2}))?(?!\d)\)?/i);
   if (m) {
     const a = +m[3], b = m[4] ? +m[4] % 100 : -1;
-    if (m[3].length === 3) o.n = m[1]; // gõ thiếu số: 1103-206
+    if (m[3].length === 3 || m[3].length === 5 || a > 2100) o.n = m[1]; // gõ nhầm năm: 206, 20225, 2925
     else if (m[3].length === 4) { if (a > 2015 && a < 2100) { o.n = m[1]; o.y = a; } }
     else if (b >= 15 && a >= 1 && a <= 12) { o.n = m[1]; o.m = a; o.y = 2000 + b; }
     else if (a === folderYear % 100 && folderYear > 2020) { o.n = m[1]; }
@@ -108,8 +156,8 @@ async function book(f) {
   return out;
 }
 
-async function build() {
-  const files = await walk(), docs = new Map(), dirs = [];
+async function build(kho) {
+  const files = await (kho === 'co' ? walkCo() : walk()), docs = new Map(), dirs = [];
   const books = files.filter(f => /^qu[^/]*danh m[^/]*bbkt.*\.xlsx$/i.test(fold(f.name)));
   let warn = '';
   const rows = (await Promise.all(books.map(b => book(b).catch(e => { console.error(e); warn = 'Chưa đọc được sổ danh mục, một số biên bản chỉ hiện số.'; return []; })))).flat();
@@ -135,13 +183,20 @@ async function build() {
 module.exports = async (req, res) => {
   const send = (code, cache, body) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', cache); res.end(JSON.stringify(body)); };
   try {
-    const id = new URL(req.url, 'http://x').searchParams.get('id');
+    const q = new URL(req.url, 'http://x').searchParams, id = q.get('id'), kho = q.get('kho');
+    if (id != null && kho === 'co') {
+      const p = +(q.get('p') || 0);
+      if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) || !Number.isInteger(p) || p < 0 || p > 50) return send(400, 'no-store', { error: 'Mã file không hợp lệ' });
+      const r = await part(id, p);
+      res.statusCode = 200; res.setHeader('Content-Type', 'application/octet-stream'); res.setHeader('X-Size', String(r.size)); res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=86400'); return res.end(r.body);
+    }
     if (id != null) {
       if (!/^s?[0-9a-f]{1,40}$/i.test(id)) return send(400, 'no-store', { error: 'Mã file không hợp lệ' });
       const url = (await get(item(id)))['@content.downloadUrl'];
       return url ? send(200, 'no-store', { url }) : send(404, 'no-store', { error: 'Không thấy file này' });
     }
-    const d = await build();
+    const d = await build(kho);
     send(200, d.warn ? 'no-store' : 'public, max-age=0, s-maxage=900, stale-while-revalidate=86400', d);
   } catch (e) { console.error(e); send(e.status === 404 ? 404 : 502, 'no-store', { error: e.message }); }
 };

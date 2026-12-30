@@ -272,6 +272,7 @@ async function buildSide(me) {
       await walk(await d.getOutline(), 0);
     } catch {}
     if (me !== job) return;
+    if (toc.every(x => /^\s*(page|trang)?\s*\d+\s*$/i.test(x.t))) toc = []; // máy scan tự đặt "Page 1, 2…", không có ích
     toc.forEach((x, i) => { x.b = Math.max(x.a, (toc[i + 1]?.a ?? pages.length + 1) - 1); });
   }
   $('p-toc').replaceChildren(...toc.map(x => { const b = el('button', 'toc'); b.dataset.a = x.a; b.dataset.b = x.b; b.append(el('span', '', x.t), el('em', '', x.a)); b.onclick = () => go(x.a); return b; }));
